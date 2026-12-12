@@ -1,0 +1,59 @@
+---
+// Renders a single bead on a transparent background for thumbnail capture.
+// /dev/thumb?shape=barrel&color=pink[&char=A]
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      canvas {
+        display: block;
+        width: 320px;
+        height: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+      import { getBead, letterChars, type ShapeId } from '../data/beads';
+      import { createViewer } from '../three/viewer';
+      import { createLetterAtlas, createMaterials } from '../three/materials';
+      import { buildBeadMeshes } from '../three/instancing';
+      import { qualityFor } from '../three/quality';
+
+      const params = new URLSearchParams(location.search);
+      const shape = (params.get('shape') ?? 'barrel') as ShapeId;
+      const color = params.get('color') ?? getBead(shape).colors[0]!.id;
+      const char = params.get('char') ?? undefined;
+      const def = getBead(shape);
+
+      const q = { ...qualityFor('high'), maxDpr: 1 };
+      const viewer = createViewer(document.getElementById('c') as HTMLCanvasElement, q);
+      const flat = def.category === 'charm' || shape === 'letter' || shape === 'flower-small';
+      // paper beads and crystals: 3/4 view so the rolled end shows; charms: face-on with a little tilt
+      const rot = flat ? new Euler(-0.45, 0.15, 0.1) : new Euler(-0.55, 0.75, 0.1, 'YXZ');
+      const m = new Matrix4().compose(new Vector3(), new Quaternion().setFromEuler(rot), new Vector3(1, 1, 1));
+      const meshes = buildBeadMeshes(
+        [{ shape, colorId: color, matrix: m, seed: 0.37, char }],
+        createMaterials(q, createLetterAtlas(letterChars)),
+        q,
+      );
+      viewer.root.add(meshes.group);
+      const size = Math.max(def.length, def.width);
+      const d = (size * 0.78) / Math.tan((viewer.camera.fov * Math.PI) / 360);
+      viewer.camera.position.set(0, 0, d);
+      viewer.camera.lookAt(0, 0, 0);
+      viewer.invalidate();
+      requestAnimationFrame(() => requestAnimationFrame(() => (document.body.dataset.ready = '1')));
+    </script>
+  </body>
+</html>

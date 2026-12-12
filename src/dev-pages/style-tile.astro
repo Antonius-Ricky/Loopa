@@ -1,0 +1,287 @@
+---
+// Style tile for the Day 1 design review: every token and component in one place.
+import Base from '../layouts/Base.astro';
+import Sticker from '../components/Sticker.astro';
+import TapedPhoto from '../components/TapedPhoto.astro';
+import PackagingCard from '../components/PackagingCard.astro';
+import StepList from '../components/StepList.astro';
+import BeadDivider from '../components/BeadDivider.astro';
+import pinkCard from '../assets/photos/crops/pink-card.png';
+import yellowCard from '../assets/photos/crops/yellow-card.png';
+import blackFlower from '../assets/photos/crops/black-flower.png';
+import greenOlive from '../assets/photos/crops/green-olive.png';
+
+const brand = [
+  ['--berry', '#D14B68', 'Headings, big buttons', 'white text only large/bold · 4.27'],
+  ['--berry-deep', '#A83450', 'Links, small pink text, buttons', 'white 6.42 · on cream 6.29'],
+  ['--leaf', '#ADC261', 'Crayon, stickers, accents', 'ink text only · 8.32 (white 1.97 ✗)'],
+  ['--cream', '#FFFDF2', 'Page background', 'ink 16.05'],
+  ['--cream-2', '#FBF3E4', 'Alternate sections', 'muted 5.85'],
+  ['--blush', '#FBD3DC', 'Marker highlight, hover', 'ink 12.05 · berry-deep 4.72'],
+  ['--ink', '#2B1B22', 'Text', 'cream on ink 16.05'],
+  ['--muted', '#6B5A60', 'Secondary text', 'on cream 6.32 · card 6.45'],
+  ['--kraft', '#E39A6B', 'Packaging border (decor only)', 'no text'],
+  ['--kraft-window', '#F1C4A4', 'Packaging window (decor only)', 'no text'],
+];
+const states = [
+  ['--focus', '#A83450', 'Focus ring', 'on cream 6.29'],
+  ['--error', '#B3261E', 'Errors', 'on cream 6.41 · on error-bg 5.55'],
+  ['--success', '#3E6A1F', 'Success', 'on cream 6.26 · on success-bg 5.61'],
+  ['--warning', '#8A5300', 'Fit warnings', 'on warning-bg 5.67'],
+  ['--line-strong', '#8C7B72', 'Input borders', 'vs card 4.05 (≥3 UI)'],
+];
+const beads = [
+  ['Merah Muda', '#E06A78', '#F3A6AF'],
+  ['Pink Muda', '#F4C3CC', '#FCE6EA'],
+  ['Kuning', '#EEB830', '#FBEBC0'],
+  ['Krem', '#F2E4C2', '#FFFAF0'],
+  ['Oranye', '#EC7A33', '#F8B57F'],
+  ['Hijau Zaitun', '#56683A', '#7F9058'],
+  ['Biru', '#4F86C6', '#A9C8EA'],
+  ['Ungu', '#9B7BC4', '#CBB8E6'],
+  ['Hitam', '#1F1B1D', '#3B3538'],
+  ['Putih', '#F6F4EE', '#E4DFD3'],
+];
+---
+
+<Base locale="id" title="Style tile" noindex>
+  <section class="section">
+    <div class="wrap">
+      <Sticker tone="blush" as="p">review hari 1</Sticker>
+      <h1 class="top">Style tile</h1>
+      <p class="muted">Semua warna, huruf dan komponen dalam satu halaman. Beri komentar sebelum halaman lain dibuat.</p>
+
+      <h2 class="h">Warna brand</h2>
+      <div class="swatches">
+        {
+          brand.map(([name, hex, use, contrast]) => (
+            <div class="sw">
+              <span class="chip" style={`background:${hex}`} />
+              <code>{name}</code>
+              <strong>{hex}</strong>
+              <span class="small">{use}</span>
+              <span class="small muted">{contrast}</span>
+            </div>
+          ))
+        }
+      </div>
+      <h3 class="h3">State</h3>
+      <div class="swatches">
+        {
+          states.map(([name, hex, use, contrast]) => (
+            <div class="sw">
+              <span class="chip" style={`background:${hex}`} />
+              <code>{name}</code>
+              <strong>{hex}</strong>
+              <span class="small">{use}</span>
+              <span class="small muted">{contrast}</span>
+            </div>
+          ))
+        }
+      </div>
+
+      <h2 class="h">Warna manik (terpisah dari brand)</h2>
+      <p class="muted small">Base + warna marbling. Perkiraan dari foto; nanti disesuaikan saat render 3D.</p>
+      <div class="bead-row">
+        {
+          beads.map(([name, base, vein]) => (
+            <div class="bead">
+              <span class="marble" style={`--a:${base};--b:${vein}`} />
+              <span class="small">{name}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt crayon-edge-right">
+    <div class="wrap type">
+      <h2 class="h">Huruf</h2>
+      <p class="hand hand-note">Caveat · catatan tangan</p>
+      <h1>Gelang</h1>
+      <p class="tagline">Daur Ulang</p>
+      <h2>Judul bagian (H2, Caprasimo)</h2>
+      <h3>Subjudul (H3, Lora 650)</h3>
+      <p>
+        Teks isi memakai Lora 17px. Manik gelang dibuat dari <mark>lembaran kemasan kertas bekas</mark> yang
+        digulung lalu dilapisi <mark>resin</mark>. Proses coating membuat manik kertas menjadi keras, tahan air,
+        dan berkilau menyerupai batu alam atau keramik. <a href="#">Ini tautan</a>.
+      </p>
+      <p class="small muted">Teks kecil sekunder (14px, --muted).</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h">Tombol & form</h2>
+      <div class="row">
+        <a class="btn btn--big" href="#">Rancang gelangmu</a>
+        <a class="btn" href="#">Pesan via WhatsApp</a>
+        <a class="btn btn--ghost" href="#">Lihat katalog</a>
+        <a class="btn btn--leaf" href="#">Tambah manik</a>
+        <button class="btn" disabled>Gelang sudah penuh</button>
+      </div>
+      <div class="forms">
+        <div class="field">
+          <label for="w">Lingkar pergelangan (cm)</label>
+          <input id="w" type="number" value="16" />
+          <span class="hint">Ukur pakai meteran jahit, lalu tambah 1 cm.</span>
+        </div>
+        <div class="field field--error">
+          <label for="n">Nama di gelang</label>
+          <input id="n" type="text" value="MIAW☺" aria-invalid="true" aria-describedby="n-err" />
+          <span class="error" id="n-err">Simbol ☺ tidak tersedia. Pakai A–Z, 0–9, ♥ atau ★.</span>
+        </div>
+      </div>
+      <div class="notes">
+        <p class="note note--success">Pas di pergelangan 16 cm.</p>
+        <p class="note note--warning">Gelang kurang 1,5 cm. Tambah ±2 manik lagi.</p>
+        <p class="note note--error">Gelang sudah penuh. Hapus manik dulu untuk menambah.</p>
+      </div>
+
+      <h2 class="h">Stiker, foto, langkah</h2>
+      <div class="row stickers">
+        <Sticker tone="leaf">Ubah gelang ini →</Sticker>
+        <Sticker tone="blush" rotate={3}>buatan tangan</Sticker>
+        <Sticker tone="card" rotate={-1}>@loopa.ofc</Sticker>
+        <span class="gingham gpatch" aria-hidden="true"></span>
+      </div>
+      <div class="photo-steps">
+        <TapedPhoto src={pinkCard} alt="Gelang pink dalam kemasan." caption="gelang pink" rotate={-2} />
+        <StepList
+          steps={[
+            { title: 'Pilih ukuran', text: 'Masukkan lingkar pergelangan tanganmu.' },
+            { title: 'Tambah manik', text: 'Pilih jenis dan warna manik, lalu susun di tali.' },
+            { title: 'Kirim lewat WhatsApp', text: 'Desain dan harganya langsung terkirim ke kami.' },
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <h2 class="h">Kartu katalog (seperti kemasan asli)</h2>
+      <div class="cards">
+        <PackagingCard href="#" title="Pink Hati Bening" price="Rp 35.000" blurb="Barel pink, kristal, hati bening." photo={pinkCard} photoAlt="Gelang pink." rotate={-2} />
+        <PackagingCard href="#" title="Kuning Marmer" price="Rp 38.000" blurb="Barel kuning-krem, hati kuning besar." photo={yellowCard} photoAlt="Gelang kuning." rotate={1.5} tag="favorit" />
+        <PackagingCard href="#" title="Hitam Bunga" price="Rp 40.000" blurb="Manik hitam, bunga oranye & ungu." photo={blackFlower} photoAlt="Gelang hitam dengan bunga." rotate={-1} />
+        <PackagingCard href="#" title="Hijau Zaitun" price="Rp 35.000" blurb="Barel panjang hijau, manik hitam." photo={greenOlive} photoAlt="Gelang hijau zaitun." rotate={2} />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><BeadDivider /></div>
+</Base>
+
+<style>
+  .top {
+    margin-top: var(--s-4);
+  }
+  .h {
+    margin-top: var(--s-8);
+    margin-bottom: var(--s-4);
+    font-size: 2rem;
+  }
+  .h3 {
+    margin: var(--s-6) 0 var(--s-3);
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--s-4);
+  }
+  .sw {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-3);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+  }
+  .chip {
+    height: 56px;
+    border-radius: 4px;
+    border: 1px solid rgba(43, 27, 34, 0.2);
+    margin-bottom: var(--s-2);
+  }
+  code {
+    font-size: 0.85rem;
+  }
+  .bead-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+  }
+  .bead {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-1);
+    width: 84px;
+  }
+  .marble {
+    width: 56px;
+    height: 64px;
+    border-radius: 12px;
+    border: 1.5px solid var(--ink);
+    background:
+      radial-gradient(ellipse 60% 40% at 30% 20%, rgba(255, 255, 255, 0.6), transparent 60%),
+      repeating-radial-gradient(circle at 70% 80%, var(--a) 0 6px, var(--b) 7px 9px, var(--a) 10px 15px);
+  }
+  .type > * + * {
+    margin-top: var(--s-4);
+  }
+  .hand-note {
+    transform: rotate(-2deg);
+    color: var(--berry-deep);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    align-items: center;
+  }
+  .forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--s-5);
+    margin-top: var(--s-6);
+    max-width: 760px;
+  }
+  .notes {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+    max-width: 520px;
+  }
+  .notes .note {
+    transform: none;
+  }
+  .stickers {
+    gap: var(--s-6);
+    padding-block: var(--s-3);
+  }
+  .gpatch {
+    width: 120px;
+    height: 60px;
+    transform: rotate(3deg);
+  }
+  .photo-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) 1fr;
+    gap: var(--s-8);
+    margin-top: var(--s-7);
+    align-items: start;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: var(--s-7) var(--s-6);
+  }
+  @media (max-width: 720px) {
+    .photo-steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

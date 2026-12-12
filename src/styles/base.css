@@ -1,0 +1,334 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+body {
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--grain), var(--cream);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img,
+svg,
+canvas,
+picture {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- type ---------- */
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--berry);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--step-h1);
+}
+h2 {
+  font-size: var(--step-h2);
+}
+h3 {
+  font-family: var(--font-body);
+  font-size: var(--step-h3);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--ink);
+}
+p {
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+small,
+.small {
+  font-size: var(--step-small);
+}
+.muted {
+  color: var(--muted);
+}
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: var(--step-hand);
+  line-height: 1.1;
+}
+/* Condensed caps tag line under a big heading, like "DAUR ULANG" in the slides. */
+.tagline {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  line-height: 1;
+}
+
+a {
+  color: var(--berry-deep);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+/* Marker highlight: blush, slightly uneven, wraps across lines like the slides. */
+mark {
+  color: inherit;
+  background: linear-gradient(
+    176deg,
+    transparent 0 8%,
+    var(--blush) 8% 88%,
+    transparent 88%
+  );
+  padding: 0 0.18em;
+  margin: 0 -0.06em;
+  border-radius: 0.45em 0.3em 0.5em 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- focus ---------- */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cream);
+  border-radius: 4px;
+}
+
+/* ---------- layout ---------- */
+.wrap {
+  width: min(100% - 2 * var(--s-5), var(--max));
+  margin-inline: auto;
+}
+.section {
+  position: relative;
+  padding-block: var(--section-pad);
+}
+.section--alt {
+  background: var(--grain), var(--cream-2);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--cream);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius-s);
+}
+.skip-link:focus {
+  top: var(--s-4);
+}
+
+/* Crayon band on a section edge, like the green scribbled margins of the slides. */
+.crayon-edge-left::before,
+.crayon-edge-right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(28px, 6vw, 72px);
+  background: url('/textures/crayon-band.webp') repeat-y;
+  background-size: 100% auto;
+  pointer-events: none;
+}
+.crayon-edge-left::before {
+  left: 0;
+}
+.crayon-edge-right::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+@media (max-width: 600px) {
+  .crayon-edge-left::before,
+  .crayon-edge-right::after {
+    width: 14px;
+  }
+}
+
+/* Green gingham panel (the woven texture in the slide corners). */
+.gingham {
+  background-color: #eef3d8;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(173, 194, 97, 0.55) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(90deg, rgba(173, 194, 97, 0.55) 0 10px, transparent 10px 20px);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  --btn-bg: var(--berry-deep);
+  --btn-fg: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: var(--s-3) var(--s-5);
+  border: 2px solid var(--ink);
+  border-radius: 999px 999px 999px 999px / 60% 70% 60% 75%;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-body);
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 var(--ink);
+  text-decoration: none;
+}
+.btn:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+/* Large berry button: white text only at large/bold size (4.27:1). */
+.btn--big {
+  --btn-bg: var(--berry);
+  font-size: 1.25rem;
+  font-weight: 700;
+  min-height: 56px;
+  padding-inline: var(--s-6);
+}
+.btn--big:hover {
+  --btn-bg: var(--berry-deep);
+}
+.btn--leaf {
+  --btn-bg: var(--leaf);
+  --btn-fg: var(--ink);
+}
+.btn--ghost {
+  --btn-bg: var(--card);
+  --btn-fg: var(--ink);
+}
+.btn--ghost:hover {
+  --btn-bg: var(--blush);
+}
+.btn[disabled],
+.btn[aria-disabled='true'] {
+  --btn-bg: var(--disabled-bg);
+  --btn-fg: var(--disabled-fg);
+  border-color: var(--disabled-fg);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+/* ---------- form fields ---------- */
+.field {
+  display: grid;
+  gap: var(--s-1);
+}
+.field label {
+  font-weight: 650;
+}
+.field input,
+.field textarea,
+.field select {
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--card);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-s);
+}
+.field input:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--focus);
+}
+.field .hint {
+  font-size: var(--step-small);
+  color: var(--muted);
+}
+.field--error input {
+  border-color: var(--error);
+}
+.field .error {
+  font-size: var(--step-small);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.note {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-s);
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+.note--success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.note--warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.note--error {
+  background: var(--error-bg);
+  color: var(--error);
+}

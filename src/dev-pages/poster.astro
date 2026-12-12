@@ -1,0 +1,44 @@
+---
+// Renders one preset in the hero pose on a transparent background, for poster capture.
+// Used by tools/make-posters.mjs: /dev/poster?preset=pink
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      canvas {
+        display: block;
+        width: 720px;
+        height: 720px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import { mountHero } from '../three/landing';
+      import { qualityFor } from '../three/quality';
+      import type { PresetId } from '../data/presets';
+
+      const preset = (new URLSearchParams(location.search).get('preset') ?? 'pink') as PresetId;
+      const canvas = document.getElementById('c') as HTMLCanvasElement;
+      const link = document.createElement('a');
+      mountHero({
+        canvas,
+        link,
+        shadow: null,
+        quality: { ...qualityFor('high'), maxDpr: 1 },
+        preset,
+        reducedMotion: true,
+        onFirstFrame: () => (document.body.dataset.ready = '1'),
+      });
+    </script>
+  </body>
+</html>

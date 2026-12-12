@@ -1,0 +1,139 @@
+---
+// Catalog card styled after Loopa's real packaging: white card with a kraft-peach
+// border, a round peach "window", the @loopa.ofc tag, and a clear sleeve sheen.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  href: string;
+  title: string;
+  price: string;
+  blurb?: string;
+  photo: ImageMetadata;
+  photoAlt: string;
+  rotate?: number;
+  tag?: string;
+}
+const { href, title, price, blurb, photo, photoAlt, rotate = 0, tag } = Astro.props;
+---
+
+<article class="pack" style={`--rot:${rotate}deg`}>
+  <div class="card">
+    <div class="window">
+      <Picture
+        src={photo}
+        alt={photoAlt}
+        formats={['avif', 'webp']}
+    fallbackFormat="webp"
+        widths={[280, 420, 560]}
+        sizes="(max-width: 640px) 70vw, 280px"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <span class="ig" aria-hidden="true">@loopa.ofc</span>
+    {tag && <span class="flag">{tag}</span>}
+  </div>
+  <div class="meta">
+    <h3><a href={href}>{title}</a></h3>
+    {blurb && <p class="small muted">{blurb}</p>}
+    <p class="price">{price}</p>
+  </div>
+</article>
+
+<style>
+  .pack {
+    position: relative;
+    transform: rotate(var(--rot));
+    transition: transform 0.2s ease;
+  }
+  .pack:hover,
+  .pack:focus-within {
+    transform: rotate(0deg) translateY(-4px);
+  }
+  .card {
+    position: relative;
+    aspect-ratio: 1;
+    background: #fff;
+    border: 12px solid var(--kraft);
+    padding: 7%;
+    box-shadow: var(--shadow-paper);
+  }
+  /* plastic sleeve sheen */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    background: linear-gradient(
+      118deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.45) 38%,
+      transparent 46%,
+      transparent 70%,
+      rgba(255, 255, 255, 0.3) 76%,
+      transparent 80%
+    );
+    pointer-events: none;
+  }
+  .window {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--kraft-window);
+  }
+  .window :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ig {
+    position: absolute;
+    left: 10px;
+    bottom: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .flag {
+    position: absolute;
+    right: -10px;
+    top: 12px;
+    background: var(--leaf);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 1.25rem;
+    padding: 2px 12px;
+    transform: rotate(6deg);
+    box-shadow: 0 0 0 3px #fff;
+  }
+  .meta {
+    padding-top: var(--s-4);
+  }
+  h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* whole card is clickable via the title link */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  .pack:focus-within .card {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .price {
+    margin-top: var(--s-1);
+    font-weight: 700;
+    color: var(--berry-deep);
+  }
+</style>

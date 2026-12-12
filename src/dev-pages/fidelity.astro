@@ -1,0 +1,137 @@
+---
+// Fidelity check: each real bracelet rendered in 3D next to its photo.
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import pinkCard from '../assets/photos/crops/pink-card.png';
+import yellowCard from '../assets/photos/crops/yellow-card.png';
+import blackFlower from '../assets/photos/crops/black-flower.png';
+import greenOlive from '../assets/photos/crops/green-olive.png';
+
+const rows = [
+  { id: 'pink', name: 'Pink', photo: pinkCard },
+  { id: 'yellow', name: 'Kuning', photo: yellowCard },
+  { id: 'black', name: 'Hitam Bunga', photo: blackFlower },
+  { id: 'green', name: 'Hijau Zaitun', photo: greenOlive },
+];
+const checklist = [
+  'Warna',
+  'Marbling / motif',
+  'Bentuk manik',
+  'Lubang manik',
+  'Kilap resin',
+  'Jarak antar manik',
+  'Posisi & ukuran charm',
+];
+---
+
+<Base locale="id" title="Fidelity" noindex>
+  <section class="section">
+    <div class="wrap">
+      <h1 class="h">3D vs foto asli</h1>
+      <p class="muted">Kiri: foto. Kanan: render 3D dari desain yang sama. Seret gambar 3D untuk memutar.</p>
+      {
+        rows.map((r) => (
+          <article class="row">
+            <h2 class="name">{r.name}</h2>
+            <div class="pair">
+              <Picture src={r.photo} alt={`Foto gelang ${r.name}`} formats={['webp']} widths={[520]} sizes="520px" />
+              <div class="stage">
+                <canvas data-preset={r.id} aria-label={`Gelang ${r.name} dalam 3D`} />
+              </div>
+            </div>
+            <ul class="check small">
+              {checklist.map((c) => (
+                <li>☐ {c}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+      <p id="stats" class="small muted"></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+  import { presets, type PresetId } from '../data/presets';
+  import { createViewer } from '../three/viewer';
+  import { Bracelet } from '../three/bracelet';
+  import { detectTier, qualityFor } from '../three/quality';
+
+  const tier = detectTier();
+  const q = qualityFor(tier === 'none' ? 'low' : tier);
+  const stats: string[] = [];
+  let ready = 0;
+  const canvases = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-preset]')];
+  canvases.forEach((canvas) => {
+    const id = canvas.dataset.preset as PresetId;
+    const viewer = createViewer(canvas, q);
+    const bracelet = new Bracelet(viewer);
+    const layout = bracelet.setDesign(presets[id]);
+    // top-down like the product photos, with a slight tilt so gloss and depth read
+    const d = layout.radius * 5.4;
+    viewer.camera.position.set(0, -d * 0.28, d);
+    viewer.camera.lookAt(0, 0, 0);
+    const controls = new OrbitControls(viewer.camera, canvas);
+    controls.enableDamping = true;
+    controls.addEventListener('change', () => viewer.invalidate());
+    viewer.setTicker(() => controls.update());
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const i = viewer.renderer.info.render;
+        stats.push(`${id}: ${presets[id].beads.length} manik, ${i.triangles} segitiga, ${i.calls} draw calls, ${(layout.beadsLength / 10).toFixed(1)} cm`);
+        if (++ready === canvases.length) {
+          document.getElementById('stats')!.textContent = `tier ${q.tier} · ` + stats.join(' · ');
+          document.body.dataset.ready = '1';
+        }
+      }),
+    );
+  });
+</script>
+
+<style>
+  .h {
+    font-size: 2.4rem;
+  }
+  .row {
+    margin-top: var(--s-7);
+  }
+  .name {
+    font-size: 1.8rem;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-5);
+    margin-top: var(--s-3);
+    align-items: center;
+  }
+  .pair :global(img) {
+    width: 100%;
+    border-radius: var(--radius-s);
+  }
+  /* white card + peach window, like the packaging the photos were taken on */
+  .stage {
+    position: relative;
+    aspect-ratio: 1;
+    background: radial-gradient(circle at 50% 50%, var(--kraft-window) 0 33%, #fff 33.4%);
+    border: 10px solid var(--kraft);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  .check {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--s-3);
+    color: var(--muted);
+  }
+</style>

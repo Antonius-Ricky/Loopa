@@ -1,0 +1,57 @@
+---
+// Numbered steps with crayon-circled numbers, as in the slides.
+interface Props {
+  steps: { title: string; text: string }[];
+  class?: string;
+}
+const { steps, class: cls } = Astro.props;
+---
+
+<ol class:list={['steps', cls]}>
+  {
+    steps.map((s, i) => (
+      <li>
+        <span class="num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--s-6);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: var(--s-4);
+    align-items: start;
+  }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    background: url('/textures/crayon-ring.webp') center / contain no-repeat;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 2.4rem;
+    color: var(--ink);
+    line-height: 1;
+  }
+  h3 {
+    margin-top: var(--s-2);
+  }
+  p {
+    margin-top: var(--s-1);
+  }
+</style>

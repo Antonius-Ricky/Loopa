@@ -1,0 +1,46 @@
+---
+// A die-cut paper sticker label. Text colour is always --ink (passes on every tone).
+interface Props {
+  tone?: 'leaf' | 'blush' | 'cream' | 'card';
+  rotate?: number;
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+const { tone = 'leaf', rotate = -3, as: Tag = 'span', class: cls } = Astro.props;
+---
+
+<Tag class:list={['sticker', `sticker--${tone}`, cls]} style={`--rot:${rotate}deg`}>
+  <slot />
+</Tag>
+
+<style>
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0.35em 0.85em 0.4em;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: var(--step-hand);
+    line-height: 1.05;
+    color: var(--ink);
+    border-radius: 0.6em 0.9em 0.7em 1em / 0.9em 0.6em 1em 0.7em;
+    transform: rotate(var(--rot));
+    /* white die-cut margin + soft paper shadow */
+    box-shadow:
+      0 0 0 4px #fff,
+      0 6px 14px -4px rgba(43, 27, 34, 0.35);
+  }
+  .sticker--leaf {
+    background: var(--leaf);
+  }
+  .sticker--blush {
+    background: var(--blush);
+  }
+  .sticker--cream {
+    background: var(--cream-2);
+  }
+  .sticker--card {
+    background: var(--card);
+  }
+</style>

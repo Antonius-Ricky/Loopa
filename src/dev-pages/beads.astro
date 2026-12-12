@@ -1,0 +1,138 @@
+---
+// Day 2 check: every bead type in every colour, next to crops of the real photos.
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import pinkCard from '../assets/photos/crops/pink-card.png';
+import yellowCard from '../assets/photos/crops/yellow-card.png';
+import blackFlower from '../assets/photos/crops/black-flower.png';
+import greenOlive from '../assets/photos/crops/green-olive.png';
+const photos = [
+  [pinkCard, 'pink'],
+  [yellowCard, 'kuning'],
+  [blackFlower, 'hitam bunga'],
+  [greenOlive, 'hijau'],
+] as const;
+---
+
+<Base locale="id" title="Bead gallery" noindex>
+  <section class="section">
+    <div class="wrap">
+      <h1 class="h">Galeri manik 3D</h1>
+      <p class="muted">Seret untuk memutar, scroll/pinch untuk zoom. Tambahkan <code>?cam=close</code> untuk close-up barel.</p>
+      <div class="layout">
+        <canvas id="beads" aria-label="Semua jenis manik dalam 3D"></canvas>
+        <aside>
+          {
+            photos.map(([src, label]) => (
+              <figure>
+                <Picture src={src} alt={`Foto asli gelang ${label}`} formats={['webp']} widths={[320]} sizes="320px" />
+                <figcaption class="small">{label}</figcaption>
+              </figure>
+            ))
+          }
+        </aside>
+      </div>
+      <p id="stats" class="small muted"></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { Matrix4, Euler, Quaternion, Vector3 } from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+  import { beadTypes, letterChars } from '../data/beads';
+  import { createViewer } from '../three/viewer';
+  import { createMaterials, createLetterAtlas } from '../three/materials';
+  import { buildBeadMeshes, type PlacedBead } from '../three/instancing';
+  import { detectTier, qualityFor } from '../three/quality';
+  import { mulberry32 } from '../three/rng';
+
+  const canvas = document.getElementById('beads') as HTMLCanvasElement;
+  const tier = detectTier();
+  const q = qualityFor(tier === 'none' ? 'low' : tier);
+  const viewer = createViewer(canvas, q);
+  const materials = createMaterials(q, createLetterAtlas(letterChars));
+  const rnd = mulberry32(11);
+
+  const beads: PlacedBead[] = [];
+  const COL = 17;
+  const ROW = 21;
+  beadTypes.forEach((t, row) => {
+    t.colors.forEach((c, col) => {
+      const pos = new Vector3(col * COL, -row * ROW, 0);
+      // hand-rolled variation: length/width a little off, slight twist
+      const isPaper = t.category === 'paper';
+      const sx = isPaper ? 1 + (rnd() - 0.5) * 0.14 : 1;
+      const sw = isPaper ? 1 + (rnd() - 0.5) * 0.08 : 1;
+      const twist = isPaper ? (rnd() - 0.5) * 0.5 : 0;
+      const rot = new Quaternion().setFromEuler(new Euler(twist, 0, 0));
+      const m = new Matrix4().compose(pos, rot, new Vector3(sx, sw, sw * (1 + (rnd() - 0.5) * 0.06)));
+      beads.push({
+        shape: t.id,
+        colorId: c.id,
+        matrix: m,
+        seed: rnd(),
+        char: t.id === 'letter' ? 'LOOPA'[col % 5] : undefined,
+      });
+    });
+  });
+
+  const built = buildBeadMeshes(beads, materials, q);
+  const centre = new Vector3(5 * COL, (-(beadTypes.length - 1) * ROW) / 2, 0);
+  built.group.position.copy(centre).multiplyScalar(-1);
+  viewer.root.add(built.group);
+
+  const close = new URLSearchParams(location.search).get('cam') === 'close';
+  if (close) {
+    // first row (barrels) only, close up
+    viewer.camera.position.set(-5 * COL + 3 * COL + 38, (beadTypes.length - 1) * ROW / 2 - 34, 62);
+    viewer.camera.lookAt(-5 * COL + 3 * COL, (beadTypes.length - 1) * ROW / 2, 0);
+  } else {
+    viewer.camera.position.set(0, -170, 420);
+    viewer.camera.lookAt(0, 0, 0);
+  }
+
+  const controls = new OrbitControls(viewer.camera, canvas);
+  if (close) controls.target.set(-5 * COL + 3 * COL, (beadTypes.length - 1) * ROW / 2, 0);
+  controls.enableDamping = true;
+  controls.addEventListener('change', () => viewer.invalidate());
+  viewer.setTicker(() => controls.update());
+  viewer.invalidate();
+
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const info = viewer.renderer.info.render;
+      document.getElementById('stats')!.textContent =
+        `tier ${q.tier} · ${beads.length} manik · ${info.triangles} segitiga · ${info.calls} draw calls`;
+      document.body.dataset.ready = '1';
+    }),
+  );
+</script>
+
+<style>
+  .h {
+    font-size: 2.4rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: var(--s-5);
+    margin-top: var(--s-5);
+  }
+  canvas {
+    width: 100%;
+    height: 78vh;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-m);
+    touch-action: none;
+  }
+  aside {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  figure :global(img) {
+    border-radius: var(--radius-s);
+  }
+</style>

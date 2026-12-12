@@ -1,0 +1,539 @@
+---
+// Landing page body, shared by / and /en/. Product only; the eco story lives on About.
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import TapedPhoto from '../components/TapedPhoto.astro';
+import StepList from '../components/StepList.astro';
+import BeadDivider from '../components/BeadDivider.astro';
+import Sticker from '../components/Sticker.astro';
+import PackagingCard from '../components/PackagingCard.astro';
+import FaqList from '../components/FaqList.astro';
+import { type Locale, path } from '../i18n/ui';
+import { catalog, designOf } from '../data/catalog';
+import { designPrice, formatRupiah } from '../design/price';
+import { site, waLink } from '../data/site';
+import pinkYellow from '../assets/photos/pink-yellow-packaged.png';
+import fourPacked from '../assets/photos/four-bracelets-packaged.png';
+import yellowPoster from '../assets/posters/yellow.png';
+import tBarrel from '../assets/beads/barrel.png';
+import tLong from '../assets/beads/barrel-long.png';
+import tRound from '../assets/beads/round.png';
+import tCrystal from '../assets/beads/crystal.png';
+import tFlowerSmall from '../assets/beads/flower-small.png';
+import tHeart from '../assets/beads/heart.png';
+import tBow from '../assets/beads/bow.png';
+import tFlower from '../assets/beads/flower.png';
+import tLeaf from '../assets/beads/leaf.png';
+import tStar from '../assets/beads/star.png';
+import tLetter from '../assets/beads/letter.png';
+import tSpacer from '../assets/beads/spacer.png';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const id = locale === 'id';
+const L = <T,>(v: { id: T; en: T }) => v[locale];
+
+const steps = id
+  ? [
+      { title: 'Kumpulkan kertas bekas', text: 'Kemasan kertas yang biasanya langsung dibuang, kami pilah dan potong jadi lembaran panjang.' },
+      { title: 'Gulung satu per satu', text: 'Lembaran digulung rapat dengan tangan. Lapisan gulungan inilah yang membentuk motif seperti batu.' },
+      { title: 'Lapisi resin bening', text: 'Setiap manik dilapisi resin supaya keras, tahan air, dan mengilap.' },
+    ]
+  : [
+      { title: 'Collect used paper', text: 'Paper packaging that would normally be thrown away is sorted and cut into long strips.' },
+      { title: 'Roll each bead by hand', text: 'Strips are rolled tight by hand. The rolled layers create the stone-like pattern.' },
+      { title: 'Seal in clear resin', text: 'Every bead gets a resin coat, so it is hard, water-resistant and glossy.' },
+    ];
+
+const beadGroups = [
+  {
+    title: { id: 'Manik kertas', en: 'Paper beads' },
+    note: { id: 'buatan kami sendiri', en: 'made by us' },
+    tone: 'leaf' as const,
+    items: [
+      [tBarrel, { id: 'Barel', en: 'Barrel' }],
+      [tLong, { id: 'Barel panjang', en: 'Long barrel' }],
+      [tRound, { id: 'Bulat', en: 'Round' }],
+    ],
+  },
+  {
+    title: { id: 'Kristal', en: 'Crystals' },
+    note: { id: 'bening & berkilau', en: 'clear & sparkly' },
+    tone: 'card' as const,
+    items: [
+      [tCrystal, { id: 'Kristal faset', en: 'Faceted crystal' }],
+      [tFlowerSmall, { id: 'Bunga kecil', en: 'Small flower' }],
+      [tSpacer, { id: 'Spacer', en: 'Spacer' }],
+    ],
+  },
+  {
+    title: { id: 'Charm', en: 'Charms' },
+    note: { id: 'pilih warnanya', en: 'pick the colour' },
+    tone: 'blush' as const,
+    items: [
+      [tHeart, { id: 'Hati', en: 'Heart' }],
+      [tBow, { id: 'Pita coquette', en: 'Coquette bow' }],
+      [tFlower, { id: 'Bunga', en: 'Flower' }],
+      [tLeaf, { id: 'Daun', en: 'Leaf' }],
+      [tStar, { id: 'Bintang', en: 'Star' }],
+    ],
+  },
+  {
+    title: { id: 'Huruf', en: 'Letters' },
+    note: { id: 'tulis namamu', en: 'spell your name' },
+    tone: 'cream' as const,
+    items: [[tLetter, { id: 'A–Z, 0–9, ♥ ★', en: 'A–Z, 0–9, ♥ ★' }]],
+  },
+] as const;
+
+const customSteps = id
+  ? [
+      { title: 'Masukkan ukuran', text: 'Ketik lingkar pergelangan tanganmu dalam cm. Talinya langsung menyesuaikan.' },
+      { title: 'Tambah manik', text: 'Pilih jenis dan warna manik, charm, atau huruf untuk namamu. Lihat hasilnya dalam 3D.' },
+      { title: 'Kirim lewat WhatsApp', text: 'Desain, ukuran, dan harganya langsung tertulis di pesan untuk kami.' },
+    ]
+  : [
+      { title: 'Enter your size', text: 'Type your wrist size in cm. The cord adjusts right away.' },
+      { title: 'Add beads', text: 'Pick bead types and colours, charms, or letters for your name. See it in 3D.' },
+      { title: 'Send on WhatsApp', text: 'Your design, size and price are written into the message for us.' },
+    ];
+
+const faq = id
+  ? [
+      { q: 'Apakah manik kertas tahan air?', a: 'Ya. Setiap manik dilapisi resin bening, jadi aman kena cipratan air dan keringat. Tetap sebaiknya dilepas saat berenang atau mandi supaya talinya awet.' },
+      { q: 'Bagaimana cara mengukur pergelangan tangan?', a: 'Lingkarkan meteran jahit (atau tali lalu ukur dengan penggaris) di pergelangan tangan. Masukkan angka itu di halaman Kustom; kami menambah ±1,5 cm supaya nyaman.' },
+      { q: 'Apakah warnanya persis seperti di layar?', a: 'Kami membuat tampilan 3D semirip mungkin dengan aslinya. Karena manik digulung tangan, motif setiap manik sedikit berbeda, dan warna di layar bisa sedikit berbeda.' },
+      { q: 'Berapa lama pembuatannya?', a: 'Gelang dari katalog bisa langsung dikirim jika stok ada. Gelang kustom biasanya selesai dalam beberapa hari; kami konfirmasi lewat WhatsApp.' },
+      { q: 'Bagaimana cara bayar?', a: 'Saat ini pemesanan dan pembayaran dilakukan lewat WhatsApp. Situs ini hanya menampilkan perkiraan harga.' },
+    ]
+  : [
+      { q: 'Are paper beads water-resistant?', a: 'Yes. Every bead is sealed in clear resin, so splashes and sweat are fine. Take it off for swimming or showering to keep the cord in good shape.' },
+      { q: 'How do I measure my wrist?', a: 'Wrap a tailor’s tape (or a string, then measure it with a ruler) around your wrist. Enter that number on the Customize page; we add about 1.5 cm for comfort.' },
+      { q: 'Will the colours look exactly like the screen?', a: 'We made the 3D view as close to the real beads as we can. Each bead is hand-rolled, so every pattern is a little different, and screen colours can vary.' },
+      { q: 'How long does it take?', a: 'Catalog bracelets ship right away when in stock. Custom bracelets usually take a few days; we confirm on WhatsApp.' },
+      { q: 'How do I pay?', a: 'For now, orders and payment happen on WhatsApp. This site shows an estimated price only.' },
+    ];
+
+const askText = id ? 'Halo Loopa! Saya mau tanya soal gelang.' : 'Hi Loopa! I have a question about the bracelets.';
+---
+
+<Base locale={locale} routeKey="home">
+  <Hero locale={locale} />
+
+  <!-- how the beads are made (product, short) -->
+  <section class="section section--alt intro" aria-labelledby="made">
+    <div class="wrap intro-grid">
+      <div class="photos">
+        <TapedPhoto
+          src={pinkYellow}
+          alt={id
+            ? 'Dua gelang Loopa dalam kemasan: satu pink dengan hati bening, satu kuning dengan hati besar.'
+            : 'Two packaged Loopa bracelets: a pink one with clear hearts and a yellow one with a big heart.'}
+          rotate={-3}
+          widths={[360, 560, 820]}
+          sizes="(max-width: 860px) 90vw, 560px"
+          caption={id ? 'pink & kuning, siap dikirim' : 'pink & yellow, ready to ship'}
+        />
+        <TapedPhoto
+          class="second"
+          src={fourPacked}
+          alt={id
+            ? 'Empat gelang Loopa dalam kemasan kartu: kuning, hitam dengan bunga, hijau zaitun, dan pink.'
+            : 'Four Loopa bracelets on their cards: yellow, black with flowers, olive green and pink.'}
+          rotate={4}
+          tape="leaf"
+          widths={[240, 360]}
+          sizes="(max-width: 860px) 45vw, 240px"
+        />
+      </div>
+
+      <div class="text">
+        <Sticker tone="blush" rotate={-2} as="p">{id ? 'cara kami membuatnya' : 'how we make them'}</Sticker>
+        <h2 id="made">{id ? 'Dari kertas bekas jadi manik' : 'From used paper to beads'}</h2>
+        <p class="lead">
+          {
+            id ? (
+              <>
+                Manik Loopa bukan plastik pabrikan. Setiap butir <mark>digulung dari kertas</mark>, jadi tidak ada dua
+                manik yang persis sama.
+              </>
+            ) : (
+              <>
+                Loopa beads aren't factory plastic. Each one is <mark>rolled from paper</mark>, so no two beads are
+                exactly alike.
+              </>
+            )
+          }
+        </p>
+        <StepList steps={steps} class="steps" />
+        <p class="why">
+          <a href={path('about', locale)}>{id ? 'Kenapa kertas daur ulang? Baca cerita kami →' : 'Why recycled paper? Read our story →'}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- the beads -->
+  <section class="section beads" aria-labelledby="beads">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="beads">{id ? 'Kenalan sama maniknya' : 'Meet the beads'}</h2>
+        <p class="lead">
+          {id
+            ? 'Campur manik kertas buatan kami dengan kristal, charm, dan huruf. Semuanya bisa kamu pilih di halaman Kustom.'
+            : 'Mix our paper beads with crystals, charms and letters. You can pick all of them on the Customize page.'}
+        </p>
+      </div>
+      <div class="board">
+        {
+          beadGroups.map((g, gi) => (
+            <div class:list={['group', `group--${gi}`]}>
+              <div class="group-head">
+                <h3>{L(g.title)}</h3>
+                <Sticker tone={g.tone} rotate={gi % 2 ? 3 : -3}>
+                  {L(g.note)}
+                </Sticker>
+              </div>
+              <ul class="bead-list">
+                {g.items.map(([img, name]) => (
+                  <li>
+                    <Picture src={img} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[120, 200]} sizes="110px" loading="lazy" />
+                    <span>{L(name)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><BeadDivider seed={7} /></div>
+
+  <!-- catalog highlights -->
+  <section class="section catalog" aria-labelledby="cat">
+    <div class="wrap">
+      <div class="head head--split">
+        <h2 id="cat">{id ? 'Siap pakai' : 'Ready to wear'}</h2>
+        <a class="btn btn--ghost" href={path('catalog', locale)}>{id ? 'Lihat katalog' : 'See the catalog'}</a>
+      </div>
+      <div class="cards">
+        {
+          catalog.map((item, i) => (
+            <PackagingCard
+              href={`${path('catalog', locale)}/${L(item.slug)}`}
+              title={L(item.title)}
+              price={formatRupiah(designPrice(designOf(item)), locale)}
+              blurb={L(item.blurb)}
+              photo={item.photos[0]!.src}
+              photoAlt={L(item.photos[0]!.alt)}
+              rotate={[-2, 1.5, -1, 2][i]}
+              tag={item.tag ? L(item.tag) : undefined}
+            />
+          ))
+        }
+      </div>
+      {site.pricesArePlaceholders && <p class="small muted note-price">{id ? '* Harga contoh, bisa berubah.' : '* Sample prices, may change.'}</p>}
+    </div>
+  </section>
+
+  <!-- design your own -->
+  <section class="section section--alt custom crayon-edge-right" aria-labelledby="own">
+    <div class="wrap custom-grid">
+      <div class="custom-visual">
+        <div class="mini-pack" aria-hidden="true"><span class="win"></span></div>
+        <Picture src={yellowPoster} alt="" formats={['avif', 'webp']} fallbackFormat="webp" widths={[360, 540]} sizes="(max-width: 860px) 80vw, 440px" loading="lazy" class="custom-poster" />
+        <Sticker tone="leaf" rotate={5} class="custom-sticker">{id ? 'lihat dalam 3D' : 'see it in 3D'}</Sticker>
+      </div>
+      <div>
+        <h2 id="own">{id ? 'Rancang gelangmu sendiri' : 'Design your own'}</h2>
+        <p class="lead">
+          {id ? (
+            <>Mulai dari tali kosong atau dari gelang katalog, lalu <mark>susun manik satu per satu</mark>. Harganya langsung terlihat.</>
+          ) : (
+            <>Start from an empty cord or a catalog bracelet, then <mark>add beads one by one</mark>. You see the price as you go.</>
+          )}
+        </p>
+        <StepList steps={customSteps} class="steps" />
+        <a class="btn btn--big cta" href={path('customize', locale)}>{id ? 'Mulai merancang' : 'Start designing'}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- how to order -->
+  <section class="section order" aria-labelledby="order">
+    <div class="wrap">
+      <h2 id="order">{id ? 'Cara pesan' : 'How to order'}</h2>
+      <div class="paths">
+        <div class="path-card">
+          <p class="hand">{id ? 'yang sudah jadi' : 'ready-made'}</p>
+          <h3>{id ? 'Dari katalog' : 'From the catalog'}</h3>
+          <p>{id ? 'Pilih gelang di katalog, tekan “Pesan via WhatsApp”. Nama gelang dan harganya sudah tertulis di pesan.' : 'Pick a bracelet in the catalog and tap “Order on WhatsApp”. The bracelet name and price are already in the message.'}</p>
+          <a href={path('catalog', locale)}>{id ? 'Buka katalog →' : 'Open the catalog →'}</a>
+        </div>
+        <div class="path-card path-card--tilt">
+          <p class="hand">{id ? 'sesuai maumu' : 'your way'}</p>
+          <h3>{id ? 'Desain sendiri' : 'Your own design'}</h3>
+          <p>{id ? 'Rancang di halaman Kustom, lalu kirim. Kami balas untuk konfirmasi ukuran, pembayaran, dan pengiriman.' : 'Design it on the Customize page, then send it. We reply to confirm size, payment and shipping.'}</p>
+          <a href={path('customize', locale)}>{id ? 'Buka Kustom →' : 'Open Customize →'}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--alt faq" aria-labelledby="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 id="faq">{id ? 'Pertanyaan' : 'Questions'}</h2>
+        <p class="hand ask">{id ? 'masih bingung?' : 'still unsure?'}</p>
+        <a class="btn" href={waLink(askText)} rel="noopener">{id ? 'Tanya lewat WhatsApp' : 'Ask on WhatsApp'}</a>
+      </div>
+      <FaqList items={faq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro-grid,
+  .custom-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .photos {
+    grid-column: 1 / span 6;
+    position: relative;
+    padding-bottom: var(--s-9);
+  }
+  .photos :global(figure:first-child figcaption) {
+    text-align: left;
+    padding-left: var(--s-3);
+  }
+  .photos :global(.second) {
+    position: absolute;
+    width: 40%;
+    right: -3%;
+    bottom: -10%;
+  }
+  .text {
+    grid-column: 8 / span 5;
+  }
+  .text h2 {
+    margin-top: var(--s-4);
+  }
+  .lead {
+    margin-top: var(--s-4);
+    font-size: 1.125rem;
+  }
+  .text :global(.steps),
+  .custom :global(.steps) {
+    margin-top: var(--s-6);
+  }
+  .why {
+    margin-top: var(--s-6);
+    font-weight: 600;
+  }
+
+  /* beads board */
+  .head {
+    max-width: 640px;
+  }
+  .head--split {
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--s-4);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--s-6) var(--s-5);
+    margin-top: var(--s-7);
+  }
+  .group {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-m);
+    padding: var(--s-5);
+    box-shadow: var(--shadow-paper);
+  }
+  .group--0 {
+    grid-column: 1 / span 5;
+    transform: rotate(-1deg);
+  }
+  .group--1 {
+    grid-column: 6 / span 4;
+    transform: rotate(1.2deg) translateY(24px);
+  }
+  .group--2 {
+    grid-column: 2 / span 8;
+  }
+  .group--3 {
+    grid-column: 10 / span 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    transform: rotate(2deg);
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+  }
+  .group-head :global(.sticker) {
+    font-size: 1.2rem;
+  }
+  .bead-list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--s-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+  }
+  .bead-list li {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-1);
+    width: 96px;
+    text-align: center;
+    font-size: var(--step-small);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .bead-list :global(img) {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+  }
+
+  /* catalog */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--s-7) var(--s-6);
+    margin-top: var(--s-7);
+  }
+  .note-price {
+    margin-top: var(--s-5);
+  }
+
+  /* design your own */
+  .custom-visual {
+    grid-column: 1 / span 5;
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .custom-grid > div:last-child {
+    grid-column: 7 / span 6;
+  }
+  .mini-pack {
+    position: absolute;
+    inset: 10% 8%;
+    background: #fff;
+    border: 12px solid var(--kraft);
+    transform: rotate(-4deg);
+    box-shadow: var(--shadow-paper);
+  }
+  .mini-pack .win {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: var(--kraft-window);
+  }
+  .custom-visual :global(.custom-poster) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .custom-visual :global(.custom-sticker) {
+    position: absolute;
+    right: 4%;
+    bottom: 10%;
+  }
+  .cta {
+    margin-top: var(--s-6);
+  }
+
+  /* how to order */
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--s-6);
+    margin-top: var(--s-6);
+    max-width: 960px;
+  }
+  .path-card {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    padding: var(--s-5) var(--s-5) var(--s-6);
+    box-shadow: 5px 6px 0 var(--blush);
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .path-card--tilt {
+    transform: rotate(1.2deg);
+    box-shadow: 5px 6px 0 var(--leaf);
+  }
+  .path-card .hand {
+    color: var(--berry-deep);
+  }
+  .path-card a {
+    font-weight: 650;
+    margin-top: var(--s-2);
+  }
+
+  /* faq */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .ask {
+    margin: var(--s-4) 0 var(--s-3);
+    color: var(--berry-deep);
+    transform: rotate(-2deg);
+  }
+
+  @media (max-width: 960px) {
+    .group--0,
+    .group--1,
+    .group--2,
+    .group--3 {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      transform: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .photos,
+    .text,
+    .custom-visual,
+    .custom-grid > div:last-child {
+      grid-column: 1 / -1;
+    }
+    .photos {
+      padding-bottom: var(--s-9);
+    }
+    .custom-visual {
+      max-width: 420px;
+    }
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

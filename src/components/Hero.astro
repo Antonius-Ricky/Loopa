@@ -1,0 +1,407 @@
+---
+import { Picture } from 'astro:assets';
+import Sticker from './Sticker.astro';
+import { type Locale, path, useT } from '../i18n/ui';
+import pinkPoster from '../assets/posters/pink.png';
+import yellowPoster from '../assets/posters/yellow.png';
+import blackPoster from '../assets/posters/black.png';
+import greenPoster from '../assets/posters/green.png';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useT(locale);
+const customize = path('customize', locale);
+const designs = [
+  { id: 'pink', label: t('design.pink'), swatch: '#E2727A', poster: pinkPoster },
+  { id: 'yellow', label: t('design.yellow'), swatch: '#F0C03A', poster: yellowPoster },
+  { id: 'black', label: t('design.black'), swatch: '#1F1B1D', poster: blackPoster },
+  { id: 'green', label: t('design.green'), swatch: '#4B5A34', poster: greenPoster },
+];
+---
+
+<section class="hero crayon-edge-left">
+  <div class="wrap grid">
+    <div class="copy">
+      <p class="hand hero-note">{t('hero.note')}</p>
+      <h1>
+        <span class="big">{t('hero.title.a')}</span>
+        <span class="tagline">{t('hero.tagline')}</span>
+      </h1>
+      <p class="lead">
+        {
+          locale === 'id' ? (
+            <>
+              Setiap manik Loopa dibuat dari <mark>kemasan kertas bekas</mark> yang digulung tangan lalu
+              dilapisi <mark>resin bening</mark>. Hasilnya keras, tahan air, dan mengilap seperti batu.
+            </>
+          ) : (
+            <>
+              Every Loopa bead starts as <mark>used paper packaging</mark>, rolled by hand and sealed in{' '}
+              <mark>clear resin</mark>. The result is hard, water-resistant and glossy like stone.
+            </>
+          )
+        }
+      </p>
+      <div class="actions">
+        <a class="btn btn--big" href={customize}>{t('hero.cta.customize')}</a>
+        <a class="btn btn--ghost" href={path('catalog', locale)}>{t('hero.cta.catalog')}</a>
+      </div>
+    </div>
+
+    <div class="stage" data-hero-stage>
+      <a
+        class="stage-link"
+        href={`${customize}#preset=pink`}
+        data-hero-link
+        aria-label={t('hero.poster.alt', { name: t('design.pink') })}
+      >
+        <div class="pack" aria-hidden="true">
+          <div class="window"></div>
+          <span class="ig">@loopa.ofc</span>
+        </div>
+        <div class="float" data-hero-float>
+          {
+            designs.map((d, i) => (
+              <Picture
+                class="poster"
+                data-poster={d.id}
+                hidden={i !== 0}
+                src={d.poster}
+                alt=""
+                formats={['avif', 'webp']}
+                fallbackFormat="webp"
+                widths={[360, 540, 720]}
+                sizes="(max-width: 860px) 80vw, 460px"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+              />
+            ))
+          }
+          <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+        </div>
+        <span class="shadow" aria-hidden="true" data-hero-shadow></span>
+        <Sticker tone="leaf" rotate={-6} class="edit-cue">
+          {t('hero.edit')}
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"
+            ><path
+              d="M4 12.5c4-.6 9.6-.4 14.5-.2M13.5 6.5c2 1.8 3.9 3.6 5.2 5.6-1.6 1.7-3.3 3.6-5 5.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path></svg
+          >
+        </Sticker>
+      </a>
+
+      <div class="picker" role="group" aria-label={t('hero.pick')}>
+        {
+          designs.map((d, i) => (
+            <button
+              type="button"
+              class="chip"
+              data-design={d.id}
+              data-label={t('hero.poster.alt', { name: d.label })}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              <span class="dot" style={`background:${d.swatch}`} aria-hidden="true" />
+              {d.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import type { HeroHandle } from '../three/landing';
+  import type { PresetId } from '../data/presets';
+
+  const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
+  if (stage) {
+    const link = stage.querySelector<HTMLAnchorElement>('[data-hero-link]')!;
+    const float = stage.querySelector<HTMLElement>('[data-hero-float]')!;
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-hero-canvas]')!;
+    const shadow = stage.querySelector<HTMLElement>('[data-hero-shadow]');
+    const chips = [...stage.querySelectorAll<HTMLButtonElement>('[data-design]')];
+    const base = link.getAttribute('href')!.split('#')[0];
+    let current = 'pink' as PresetId;
+    let hero: HeroHandle | null = null;
+
+    const select = (id: PresetId, label: string) => {
+      current = id;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.design === id)));
+      link.href = `${base}#preset=${id}`;
+      link.setAttribute('aria-label', label);
+      stage.querySelectorAll<HTMLElement>('[data-poster]').forEach((p) => (p.hidden = p.dataset.poster !== id));
+      hero?.setPreset(id);
+    };
+    chips.forEach((c) => c.addEventListener('click', () => select(c.dataset.design as PresetId, c.dataset.label!)));
+
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const start = async () => {
+      if (nav.connection?.saveData) return;
+      try {
+        // probing WebGL creates a GL context, which is not free: only do it when we start the 3D
+        const { detectTier, qualityFor } = await import('../three/quality');
+        const tier = detectTier();
+        if (tier === 'none') return;
+        const { mountHero } = await import('../three/landing');
+        hero = await mountHero({
+          canvas,
+          link,
+          shadow,
+          quality: qualityFor(tier),
+          preset: current,
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          onFirstFrame: () => float.classList.add('is-3d'),
+        });
+        stage.classList.add('is-3d');
+      } catch (err) {
+        console.warn('3D hero unavailable, keeping the poster', err);
+      }
+    };
+    // Never compete with first paint or first input. The poster already floats (CSS), so the 3D
+    // takes over on the first sign of a visitor (pointer, touch, scroll, key) or after a quiet
+    // spell, whichever comes first, and only while the stage is on screen.
+    let started = false;
+    const kick = () => {
+      if (started) return;
+      started = true;
+      cleanup();
+      const go = () => start();
+      'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200);
+    };
+    const events = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'keydown'] as const;
+    const cleanup = () => events.forEach((ev) => removeEventListener(ev, kick));
+    let visible = false;
+    const io = new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+    });
+    io.observe(stage);
+    const arm = () => {
+      events.forEach((ev) => addEventListener(ev, kick, { once: true, passive: true }));
+      setTimeout(() => visible && kick(), 6000);
+    };
+    if (document.readyState === 'complete') arm();
+    else addEventListener('load', arm, { once: true });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: var(--s-7) var(--s-9);
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--s-5);
+    align-items: center;
+  }
+  .copy {
+    grid-column: 2 / span 5;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-note {
+    color: var(--berry-deep);
+    transform: rotate(-3deg);
+    margin-bottom: var(--s-3);
+  }
+  h1 {
+    display: grid;
+    justify-items: start;
+  }
+  .big {
+    font-size: clamp(4rem, 2.2rem + 8vw, 8.5rem);
+    line-height: 0.92;
+  }
+  .tagline {
+    margin-top: var(--s-2);
+    margin-left: 0.4em;
+    padding-bottom: 6px;
+    background: url('/textures/crayon-underline.webp') 0 100% / 100% 12px no-repeat;
+  }
+  .lead {
+    margin-top: var(--s-5);
+    font-size: 1.125rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+  }
+
+  /* ---------- the floating stage ---------- */
+  .stage {
+    grid-column: 7 / span 6;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--s-5);
+  }
+  .stage-link {
+    position: relative;
+    display: block;
+    width: min(100%, 520px);
+    aspect-ratio: 1;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .stage-link:focus-visible {
+    outline-offset: 8px;
+  }
+  .pack {
+    position: absolute;
+    inset: 9% 7% 7% 9%;
+    background: #fff;
+    border: 14px solid var(--kraft);
+    transform: rotate(4deg);
+    box-shadow: var(--shadow-paper);
+  }
+  .window {
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    background: var(--kraft-window);
+  }
+  .ig {
+    position: absolute;
+    left: 12px;
+    bottom: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .float {
+    position: absolute;
+    inset: 0 0 4% 0;
+    animation: bob 4.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  .float :global(.poster),
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .float :global(.poster[hidden]) {
+    display: none;
+  }
+  .hero-canvas {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    touch-action: pan-y;
+  }
+  /* once the 3D has drawn its first frame it takes over the float + shadow animation */
+  .float:global(.is-3d) {
+    animation: none;
+  }
+  .float:global(.is-3d) .hero-canvas {
+    opacity: 1;
+  }
+  .float:global(.is-3d) :global(.poster) {
+    visibility: hidden;
+  }
+  .stage:global(.is-3d) .shadow {
+    animation: none;
+  }
+  .shadow {
+    position: absolute;
+    left: 24%;
+    right: 24%;
+    bottom: 2%;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(43, 27, 34, 0.32), transparent);
+    animation: shadow 4.2s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-1.5deg);
+    }
+    50% {
+      transform: translateY(-14px) rotate(1.5deg);
+    }
+  }
+  @keyframes shadow {
+    0%,
+    100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scaleX(0.82);
+      opacity: 0.65;
+    }
+  }
+  .stage-link :global(.edit-cue) {
+    position: absolute;
+    right: 0;
+    top: 6%;
+    z-index: 3;
+    transition: transform 0.18s ease;
+  }
+  .stage-link:hover :global(.edit-cue),
+  .stage-link:focus-visible :global(.edit-cue) {
+    transform: rotate(-2deg) scale(1.06);
+  }
+
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: var(--s-1) var(--s-4) var(--s-1) var(--s-2);
+    background: var(--card);
+    border: 2px solid var(--line-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .chip:hover {
+    background: var(--blush);
+  }
+  /* selected = ink border + check weight, not colour alone */
+  .chip[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--blush);
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      padding-top: var(--s-5);
+    }
+    .copy,
+    .stage {
+      grid-column: 1 / -1;
+    }
+    .copy {
+      padding-left: clamp(20px, 6vw, 48px);
+    }
+  }
+</style>

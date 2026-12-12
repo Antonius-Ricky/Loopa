@@ -1,0 +1,83 @@
+---
+// FAQ with native <details> (no JS). Crayon "+" marker, ink border when open.
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((it) => (
+      <details>
+        <summary>
+          <span>{it.q}</span>
+          <span class="mark" aria-hidden="true" />
+        </summary>
+        <p>{it.a}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    display: grid;
+    gap: var(--s-3);
+  }
+  details {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-s);
+    padding: 0 var(--s-5);
+  }
+  details[open] {
+    border-color: var(--ink);
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 56px;
+    padding-block: var(--s-3);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .mark {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--leaf);
+  }
+  .mark::before,
+  .mark::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 2.5px;
+    background: var(--ink);
+    transform: translate(-50%, -50%);
+    border-radius: 2px;
+  }
+  .mark::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    transition: transform 0.2s ease;
+  }
+  details[open] .mark::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  p {
+    padding-bottom: var(--s-5);
+    color: var(--ink);
+  }
+</style>

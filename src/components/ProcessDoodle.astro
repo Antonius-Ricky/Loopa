@@ -1,0 +1,60 @@
+---
+// Hand-drawn style doodle: used packaging → paper strip → rolled coil → glossy bead.
+interface Props {
+  labels: [string, string, string, string];
+}
+const { labels } = Astro.props;
+---
+
+<figure class="doodle">
+  <svg viewBox="0 0 760 210" role="img" aria-label={labels.join(' → ')}>
+    <defs>
+      <marker id="dd-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1 L8 5 L1 9" fill="none" stroke="#2B1B22" stroke-width="1.8" stroke-linecap="round"></path>
+      </marker>
+    </defs>
+    <g fill="none" stroke="#2B1B22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 1. packaging box -->
+      <path d="M40 70 L110 52 L160 70 L92 90 Z" fill="#F4C3CC"></path>
+      <path d="M40 70 L42 140 L94 160 L92 90" fill="#E2727A"></path>
+      <path d="M92 90 L94 160 L158 140 L160 70" fill="#F3A6AF"></path>
+      <path d="M60 104 l18 6 M60 118 l24 8" stroke-width="1.6"></path>
+      <!-- arrow -->
+      <path d="M178 110 C 198 100, 214 100, 232 108" marker-end="url(#dd-arrow)"></path>
+      <!-- 2. paper strip -->
+      <path d="M250 92 C 300 80, 330 128, 380 112 L 384 128 C 334 144, 304 96, 254 108 Z" fill="#FBEBC0"></path>
+      <path d="M262 100 l12 2 M300 104 l10 6 M338 116 l12 0" stroke-width="1.4" stroke="#C49A2C"></path>
+      <!-- arrow -->
+      <path d="M398 112 C 418 102, 434 102, 452 110" marker-end="url(#dd-arrow)"></path>
+      <!-- 3. coil (rolled end view) -->
+      <circle cx="520" cy="112" r="40" fill="#F0C03A"></circle>
+      <path d="M520 112 m-6 0 a6 6 0 1 1 12 0 a12 12 0 1 1 -24 0 a18 18 0 1 1 36 0 a24 24 0 1 1 -48 0 a30 30 0 1 1 60 0 a 36 36 0 1 1 -72 0" stroke-width="1.6" stroke="#8A5300"></path>
+      <circle cx="520" cy="112" r="5" fill="#2B1B22"></circle>
+      <!-- arrow -->
+      <path d="M572 112 C 592 102, 608 102, 626 110" marker-end="url(#dd-arrow)"></path>
+      <!-- 4. glossy bead -->
+      <rect x="642" y="78" width="78" height="68" rx="20" fill="#F0C03A"></rect>
+      <path d="M656 96 C 676 86, 700 86, 708 92" stroke="#fff" stroke-width="6" opacity="0.85"></path>
+      <path d="M668 118 C 684 132, 704 120, 712 132" stroke="#FBEBC0" stroke-width="7"></path>
+    </g>
+    <g font-family="Caveat, cursive" font-weight="600" font-size="24" fill="#2B1B22" text-anchor="middle">
+      <text x="100" y="196">{labels[0]}</text>
+      <text x="318" y="196">{labels[1]}</text>
+      <text x="520" y="196">{labels[2]}</text>
+      <text x="681" y="196">{labels[3]}</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  .doodle {
+    background: #fff;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-m);
+    padding: var(--s-4) var(--s-3) var(--s-2);
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+</style>

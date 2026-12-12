@@ -1,0 +1,107 @@
+/* Loopa design tokens: "Berry & Daun".
+   Contrast (WCAG, checked): see the plan file. Short rules:
+   - text on --leaf is always --ink (white on leaf is 1.97:1)
+   - white text on --berry only when large/bold (4.27:1); any size on --berry-deep (6.42:1)
+   - small pink text and links use --berry-deep
+   - --leaf is decoration only, never the sole sign of focus or selection (1.93:1 on cream) */
+
+@font-face {
+  font-family: 'Caprasimo';
+  src: url('/fonts/caprasimo.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('/fonts/lora-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lora';
+  src: url('/fonts/lora-var-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('/fonts/caveat-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+/* Metric-matched fallbacks to limit layout shift while web fonts load. */
+@font-face {
+  font-family: 'Caprasimo Fallback';
+  src: local('Georgia');
+  size-adjust: 112%;
+  ascent-override: 88%;
+}
+@font-face {
+  font-family: 'Lora Fallback';
+  src: local('Georgia');
+  size-adjust: 98%;
+}
+
+:root {
+  /* brand */
+  --berry: #d14b68;
+  --berry-deep: #a83450;
+  --leaf: #adc261;
+  --cream: #fffdf2;
+  --cream-2: #fbf3e4;
+  --blush: #fbd3dc;
+  --ink: #2b1b22;
+  --muted: #6b5a60;
+  --card: #ffffff;
+  --line: #e9dfc9;
+
+  /* states */
+  --focus: #a83450;
+  --line-strong: #8c7b72;
+  --error: #b3261e;
+  --error-bg: #fde8e4;
+  --success: #3e6a1f;
+  --success-bg: #eef3d8;
+  --warning: #8a5300;
+  --warning-bg: #fff1d6;
+  --disabled-fg: #8e8085;
+  --disabled-bg: #f1ebe0;
+
+  /* packaging card (decoration only, never text) */
+  --kraft: #e39a6b;
+  --kraft-window: #f1c4a4;
+
+  /* type */
+  --font-display: 'Caprasimo', 'Caprasimo Fallback', Georgia, serif;
+  --font-body: 'Lora', 'Lora Fallback', Georgia, serif;
+  --font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+
+  --step-h1: clamp(2.75rem, 1.6rem + 5.2vw, 5.25rem);
+  --step-h2: clamp(2.1rem, 1.55rem + 2.6vw, 3.25rem);
+  --step-h3: clamp(1.25rem, 1.12rem + 0.6vw, 1.5rem);
+  --step-body: 1.0625rem;
+  --step-small: 0.875rem;
+  --step-hand: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
+
+  /* spacing, 4px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+  --section-pad: clamp(64px, 10vw, 128px);
+  --max: 1200px;
+
+  --radius-s: 6px;
+  --radius-m: 14px;
+  --shadow-paper: 0 1px 0 rgba(43, 27, 34, 0.06), 0 10px 24px -12px rgba(43, 27, 34, 0.28);
+  --shadow-lift: 0 2px 0 rgba(43, 27, 34, 0.08), 0 18px 34px -14px rgba(43, 27, 34, 0.35);
+
+  --grain: url('/textures/paper-grain.webp');
+}

@@ -1,0 +1,199 @@
+---
+import LoopaMark from './LoopaMark.astro';
+import { type Locale, type RouteKey, path, useT } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  current?: RouteKey;
+  alternate?: string;
+}
+const { locale, current, alternate } = Astro.props;
+const t = useT(locale);
+const otherLocale: Locale = locale === 'id' ? 'en' : 'id';
+const items: { key: RouteKey; label: string }[] = [
+  { key: 'catalog', label: t('nav.catalog') },
+  { key: 'customize', label: t('nav.customize') },
+  { key: 'about', label: t('nav.about') },
+  { key: 'contact', label: t('nav.contact') },
+];
+const langHref = alternate ?? path('home', otherLocale);
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={path('home', locale)} aria-label="Loopa">
+      <LoopaMark size={38} />
+      <span class="word">Loopa</span>
+    </a>
+
+    <nav class="nav" aria-label={t('nav.menu')}>
+      <ul>
+        {
+          items.map((i) => (
+            <li>
+              <a href={path(i.key, locale)} aria-current={current === i.key ? 'page' : undefined}>
+                {i.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <a class="lang" href={langHref} hreflang={otherLocale} lang={otherLocale}>
+        <span aria-hidden="true">{otherLocale.toUpperCase()}</span>
+        <span class="visually-hidden">{t('nav.lang')}</span>
+      </a>
+      <a class="btn cta" href={path('customize', locale)}>{t('nav.cta')}</a>
+
+      <details class="mobile-menu">
+        <summary>{t('nav.menu')}</summary>
+        <ul>
+          {
+            items.map((i) => (
+              <li>
+                <a href={path(i.key, locale)} aria-current={current === i.key ? 'page' : undefined}>
+                  {i.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+    padding-block: var(--s-3);
+    border-bottom: 2px dashed var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    text-decoration: none;
+    color: var(--berry);
+  }
+  .word {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 1;
+    transform: translateY(-2px);
+  }
+  .nav {
+    margin-left: auto;
+  }
+  .nav ul,
+  .mobile-menu ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: var(--s-5);
+  }
+  .nav a,
+  .mobile-menu a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    padding-block: var(--s-2);
+    background: linear-gradient(var(--leaf), var(--leaf)) 0 92% / 0 5px no-repeat;
+    transition: background-size 0.2s ease;
+  }
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    background-size: 100% 5px;
+  }
+  /* current page is marked by more than colour: a crayon-green underline plus bold weight */
+  .nav a[aria-current='page'] {
+    font-weight: 700;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .lang {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    border-radius: 50% 46% 52% 48%;
+    background: var(--card);
+  }
+  .lang:hover {
+    background: var(--blush);
+  }
+  .cta {
+    min-height: 44px;
+    padding-inline: var(--s-4);
+    font-size: 0.95rem;
+  }
+  .mobile-menu {
+    display: none;
+    position: relative;
+  }
+  .mobile-menu summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding-inline: var(--s-3);
+    font-weight: 700;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    background: var(--card);
+  }
+  .mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-menu ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    flex-direction: column;
+    gap: 0;
+    min-width: 200px;
+    padding: var(--s-2) var(--s-4);
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    box-shadow: var(--shadow-lift);
+  }
+  .mobile-menu li a {
+    display: block;
+    padding-block: var(--s-3);
+  }
+
+  @media (max-width: 860px) {
+    .nav {
+      display: none;
+    }
+    .tools {
+      margin-left: auto;
+    }
+    .mobile-menu {
+      display: block;
+    }
+  }
+  @media (max-width: 420px) {
+    .cta {
+      display: none;
+    }
+  }
+</style>

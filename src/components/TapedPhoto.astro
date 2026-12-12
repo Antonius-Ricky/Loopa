@@ -1,0 +1,80 @@
+---
+// A photo print with a white border and a strip of washi tape, slightly rotated.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  rotate?: number;
+  caption?: string;
+  widths?: number[];
+  sizes?: string;
+  tape?: 'leaf' | 'blush';
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+const {
+  src,
+  alt,
+  rotate = 2,
+  caption,
+  widths = [320, 480, 720],
+  sizes = '(max-width: 720px) 80vw, 420px',
+  tape = 'blush',
+  loading = 'lazy',
+  class: cls,
+} = Astro.props;
+---
+
+<figure class:list={['taped', cls]} style={`--rot:${rotate}deg`}>
+  <span class:list={['tape', `tape--${tape}`]} aria-hidden="true"></span>
+  <Picture
+    src={src}
+    alt={alt}
+    formats={['avif', 'webp']}
+    fallbackFormat="webp"
+    widths={widths}
+    sizes={sizes}
+    loading={loading}
+    decoding="async"
+  />
+  {caption && <figcaption class="hand">{caption}</figcaption>}
+</figure>
+
+<style>
+  .taped {
+    position: relative;
+    background: #fff;
+    padding: 10px 10px 14px;
+    transform: rotate(var(--rot));
+    box-shadow: var(--shadow-paper);
+  }
+  .taped :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: var(--s-2);
+    color: var(--ink);
+    text-align: center;
+    font-size: 1.35rem;
+  }
+  .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 112px;
+    height: 30px;
+    transform: translateX(-50%) rotate(-4deg);
+    opacity: 0.85;
+    /* torn ends */
+    clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 100%, 2% 96%, 0 70%, 4% 40%);
+  }
+  .tape--blush {
+    background: repeating-linear-gradient(45deg, #f6b9c6 0 6px, #fbd3dc 6px 12px);
+  }
+  .tape--leaf {
+    background: repeating-linear-gradient(45deg, #c5d48a 0 6px, #d9e3ad 6px 12px);
+  }
+</style>

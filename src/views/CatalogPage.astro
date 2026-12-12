@@ -1,0 +1,236 @@
+---
+import Base from '../layouts/Base.astro';
+import PackagingCard from '../components/PackagingCard.astro';
+import Sticker from '../components/Sticker.astro';
+import { type Locale, path } from '../i18n/ui';
+import { catalog, designOf } from '../data/catalog';
+import { designPrice, formatRupiah } from '../design/price';
+import { site } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const id = locale === 'id';
+const L = <T,>(v: { id: T; en: T }) => v[locale];
+
+const colorFilters = [
+  { v: 'pink', label: { id: 'Pink', en: 'Pink' }, swatch: '#E2727A' },
+  { v: 'yellow', label: { id: 'Kuning', en: 'Yellow' }, swatch: '#F0C03A' },
+  { v: 'black', label: { id: 'Hitam', en: 'Black' }, swatch: '#1F1B1D' },
+  { v: 'green', label: { id: 'Hijau', en: 'Green' }, swatch: '#4B5A34' },
+];
+const styleFilters = [
+  { v: 'charm', label: { id: 'Dengan charm', en: 'With charms' } },
+  { v: 'crystal', label: { id: 'Dengan kristal', en: 'With crystals' } },
+  { v: 'plain', label: { id: 'Simpel', en: 'Simple' } },
+];
+---
+
+<Base
+  locale={locale}
+  routeKey="catalog"
+  title={id ? 'Katalog' : 'Catalog'}
+  description={id ? 'Gelang Loopa yang siap pakai, dari manik kertas daur ulang.' : 'Ready-to-wear Loopa bracelets made from recycled paper beads.'}
+>
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="hand kicker">{id ? 'siap pakai' : 'ready to wear'}</p>
+          <h1>{id ? 'Katalog' : 'Catalog'}</h1>
+          <p class="lead">
+            {id
+              ? 'Setiap gelang dibuat tangan, jadi motif maniknya sedikit berbeda dari foto. Suka desainnya tapi ingin warna lain? Tekan “Ubah desain”.'
+              : 'Every bracelet is handmade, so the bead patterns differ a little from the photos. Like a design but want other colours? Tap “Edit design”.'}
+          </p>
+        </div>
+        <Sticker tone="blush" rotate={4}>{id ? 'stok terbatas' : 'limited stock'}</Sticker>
+      </div>
+
+      <form class="filters" data-filters aria-label={id ? 'Saring katalog' : 'Filter the catalog'}>
+        <fieldset>
+          <legend>{id ? 'Warna' : 'Colour'}</legend>
+          {
+            colorFilters.map((f) => (
+              <label class="chip">
+                <input type="checkbox" name="color" value={f.v} />
+                <span class="dot" style={`background:${f.swatch}`} aria-hidden="true" />
+                {L(f.label)}
+              </label>
+            ))
+          }
+        </fieldset>
+        <fieldset>
+          <legend>{id ? 'Gaya' : 'Style'}</legend>
+          {
+            styleFilters.map((f) => (
+              <label class="chip">
+                <input type="checkbox" name="style" value={f.v} />
+                {L(f.label)}
+              </label>
+            ))
+          }
+        </fieldset>
+      </form>
+      <p class="count small muted" data-count aria-live="polite"></p>
+
+      <h2 class="visually-hidden">{id ? 'Semua gelang' : 'All bracelets'}</h2>
+      <ul class="cards">
+        {
+          catalog.map((item, i) => (
+            <li data-colors={item.colors.join(' ')} data-styles={item.styles.join(' ')}>
+              <PackagingCard
+                href={`${path('catalog', locale)}/${L(item.slug)}`}
+                title={L(item.title)}
+                price={formatRupiah(designPrice(designOf(item)), locale)}
+                blurb={L(item.blurb)}
+                photo={item.photos[0]!.src}
+                photoAlt={L(item.photos[0]!.alt)}
+                rotate={[-2, 1.5, -1, 2][i % 4]}
+                tag={item.tag ? L(item.tag) : undefined}
+              />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="empty" data-empty hidden>
+        {id ? 'Belum ada gelang dengan pilihan itu. ' : 'No bracelets match that yet. '}
+        <a href={path('customize', locale)}>{id ? 'Rancang sendiri →' : 'Design your own →'}</a>
+      </p>
+      {site.pricesArePlaceholders && <p class="small muted note">{id ? '* Harga contoh, bisa berubah.' : '* Sample prices, may change.'}</p>}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    const items = [...document.querySelectorAll<HTMLElement>('[data-colors]')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const lang = document.documentElement.lang;
+    const update = () => {
+      const data = new FormData(form);
+      const colors = data.getAll('color') as string[];
+      const styles = data.getAll('style') as string[];
+      let shown = 0;
+      for (const el of items) {
+        const c = el.dataset.colors!.split(' ');
+        const s = el.dataset.styles!.split(' ');
+        const ok = (!colors.length || colors.some((x) => c.includes(x))) && (!styles.length || styles.some((x) => s.includes(x)));
+        el.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown > 0;
+      count.textContent =
+        colors.length || styles.length ? (lang === 'id' ? `${shown} gelang` : `${shown} bracelet${shown === 1 ? '' : 's'}`) : '';
+    };
+    form.addEventListener('change', update);
+  }
+</script>
+
+<style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--s-5);
+  }
+  .kicker {
+    color: var(--berry-deep);
+    transform: rotate(-2deg);
+  }
+  .lead {
+    margin-top: var(--s-4);
+    font-size: 1.125rem;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5) var(--s-7);
+    margin-top: var(--s-7);
+    padding: var(--s-4) var(--s-5);
+    background: var(--card);
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-m);
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    align-items: center;
+  }
+  legend {
+    float: left;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 1.4rem;
+    margin-right: var(--s-3);
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: var(--s-1) var(--s-4);
+    background: var(--card);
+    border: 2px solid var(--line-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .chip:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--blush);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-weight: 700;
+  }
+  .chip:has(input:checked)::before {
+    content: '✓';
+  }
+  .chip:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+  }
+  .count {
+    margin-top: var(--s-3);
+    min-height: 1.5em;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--s-7) var(--s-6);
+    margin-top: var(--s-5);
+  }
+  .cards li[hidden] {
+    display: none;
+  }
+  .empty,
+  .note {
+    margin-top: var(--s-6);
+  }
+  @media (max-width: 640px) {
+    .head {
+      flex-direction: column;
+    }
+  }
+</style>

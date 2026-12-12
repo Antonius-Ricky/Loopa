@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import Customizer from '../islands/Customizer';
+import { type Locale, useT } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const id = locale === 'id';
+const t = useT(locale);
+const presetNames = {
+  pink: t('design.pink'),
+  yellow: t('design.yellow'),
+  black: t('design.black'),
+  green: t('design.green'),
+};
+---
+
+<Base
+  locale={locale}
+  routeKey="customize"
+  title={id ? 'Kustom' : 'Customize'}
+  description={id
+    ? 'Rancang gelang Loopa sendiri dalam 3D: pilih ukuran, tambah manik, charm, dan nama, lalu pesan lewat WhatsApp.'
+    : 'Design your own Loopa bracelet in 3D: pick a size, add beads, charms and a name, then order on WhatsApp.'}
+>
+  <section class="custom-page">
+    <div class="wrap">
+      <header class="top">
+        <p class="hand kicker">{id ? 'tali, manik, selesai' : 'cord, beads, done'}</p>
+        <h1>{id ? 'Rancang gelangmu' : 'Design your bracelet'}</h1>
+      </header>
+      <div class="cz-host">
+        <Customizer client:only="preact" locale={locale} presetNames={presetNames} />
+      </div>
+      <noscript>
+        <p class="note note--warning">
+          {id ? 'Halaman Kustom butuh JavaScript. Kamu tetap bisa memesan lewat katalog.' : 'The Customize page needs JavaScript. You can still order from the catalog.'}
+        </p>
+      </noscript>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .custom-page {
+    padding-block: var(--s-5) var(--s-8);
+  }
+  .top {
+    margin-bottom: var(--s-5);
+  }
+  .kicker {
+    color: var(--berry-deep);
+    transform: rotate(-2deg);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
+  }
+  /* reserve the editor's space so the footer does not jump when it mounts */
+  .cz-host {
+    min-height: max(1400px, 140vh);
+  }
+  @media (min-width: 1024px) {
+    .cz-host {
+      min-height: 1100px;
+    }
+  }
+</style>

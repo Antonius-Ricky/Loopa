@@ -1,0 +1,375 @@
+---
+// About: the story and the eco side (moved off the landing page).
+import Base from '../layouts/Base.astro';
+import TapedPhoto from '../components/TapedPhoto.astro';
+import Sticker from '../components/Sticker.astro';
+import ProcessDoodle from '../components/ProcessDoodle.astro';
+import BeadDivider from '../components/BeadDivider.astro';
+import { type Locale, path } from '../i18n/ui';
+import pinkYellow from '../assets/photos/pink-yellow-packaged.png';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const id = locale === 'id';
+
+const innovations = id
+  ? [
+      { title: 'Pengolahan material bekas', sub: 'Composite upcycling', text: 'Limbah kemasan dari kertas dan plastik kami olah menjadi manik yang padat dan kuat.' },
+      { title: 'Teknik penggulungan', sub: 'Coiled-roll technique', text: 'Kertas digulung dan disusun berlapis, sehingga muncul motif dan tekstur unik yang mirip batu.' },
+      { title: 'Pelapisan resin', sub: 'Resin sealing', text: 'Manik dilapisi resin bening supaya tahan air, awet, dan terlihat mengilap.' },
+    ]
+  : [
+      { title: 'Turning waste into material', sub: 'Composite upcycling', text: 'Packaging waste made of paper and plastic is turned into solid, strong beads.' },
+      { title: 'Rolling in layers', sub: 'Coiled-roll technique', text: 'Paper is rolled and layered, which creates a unique, stone-like pattern and texture.' },
+      { title: 'Sealing in resin', sub: 'Resin sealing', text: 'Beads are coated in clear resin so they are water-resistant, durable and glossy.' },
+    ];
+
+const env = id
+  ? [
+      { title: 'Siklus hidup produk berkelanjutan', sub: 'Circular economy', text: 'Memperpanjang masa pakai material bekas agar bisa digunakan kembali dan tidak langsung menjadi sampah.' },
+      { title: 'Jejak karbon rendah', sub: 'Low carbon footprint', text: 'Produksi dilakukan secara manual tanpa mesin berat, sehingga emisi karbonnya lebih rendah dibanding produksi pabrik.' },
+      { title: 'Edukasi konsumen', sub: 'Eco-education', text: 'Setiap gelang jadi pengingat bahwa sampah sehari-hari masih punya nilai dan bisa dimanfaatkan kembali.' },
+    ]
+  : [
+      { title: 'A longer life for materials', sub: 'Circular economy', text: 'Used materials get a second life instead of going straight to the bin.' },
+      { title: 'Low carbon footprint', sub: 'Hand production', text: 'Everything is made by hand without heavy machines, so emissions are lower than factory production.' },
+      { title: 'Eco-education', sub: 'Every bracelet', text: 'Each bracelet is a small reminder that everyday waste still has value and can be used again.' },
+    ];
+---
+
+<Base
+  locale={locale}
+  routeKey="about"
+  title={id ? 'Tentang' : 'About'}
+  description={id
+    ? 'Cerita Loopa: gelang dari manik kertas bekas yang digulung tangan dan dilapisi resin, untuk mengurangi sampah kemasan.'
+    : 'The Loopa story: bracelets from hand-rolled used-paper beads sealed in resin, to cut packaging waste.'}
+>
+  <!-- story -->
+  <section class="section crayon-edge-left story">
+    <div class="wrap story-grid">
+      <div>
+        <p class="hand kicker">{id ? 'tentang kami' : 'about us'}</p>
+        <h1>
+          <span>Gelang</span>
+          <span class="tagline">Daur Ulang</span>
+        </h1>
+        <p class="lead">
+          {
+            id ? (
+              <>
+                Loopa membuat <mark>perhiasan handmade yang ramah lingkungan</mark>. Manik gelang kami dibuat dari lembaran
+                <mark>kemasan kertas bekas</mark> yang digulung, lalu dilapisi <mark>resin</mark>. Lapisan resin membuat manik
+                kertas jadi keras, tahan air, dan berkilau seperti batu alam atau keramik.
+              </>
+            ) : (
+              <>
+                Loopa makes <mark>eco-friendly handmade jewellery</mark>. Our beads are rolled from sheets of
+                <mark>used paper packaging</mark>, then sealed in <mark>resin</mark>. The resin makes the paper beads hard,
+                water-resistant and shiny, like natural stone or ceramic.
+              </>
+            )
+          }
+        </p>
+      </div>
+      <TapedPhoto
+        src={pinkYellow}
+        alt={id ? 'Dua gelang Loopa dalam kemasan kartu.' : 'Two Loopa bracelets on their packaging cards.'}
+        rotate={3}
+        tape="leaf"
+        widths={[360, 560]}
+        sizes="(max-width: 860px) 90vw, 480px"
+        loading="eager"
+      />
+    </div>
+  </section>
+
+  <!-- why recycle + problem -->
+  <section class="section section--alt why" aria-labelledby="why">
+    <div class="wrap why-grid">
+      <div class="why-box">
+        <h2 id="why">{id ? 'Kenapa daur ulang?' : 'Why recycle?'}</h2>
+        <p>
+          {id
+            ? 'Daur ulang mengubah limbah kertas yang nilainya rendah menjadi aksesori fesyen yang bernilai estetik tinggi. Dengan begitu, timbunan sampah di TPA berkurang, dan eksploitasi bahan baku baru juga berkurang.'
+            : 'Recycling turns low-value paper waste into fashion accessories people actually want to wear. That means less waste piling up in landfills and fewer new raw materials taken from nature.'}
+        </p>
+      </div>
+      <div class="problem">
+        <h2>{id ? 'Masalahnya' : 'The problem'}</h2>
+        <ul>
+          {
+            id ? (
+              <>
+                <li>Menurut laporan United Nations Environment Programme (UNEP), <mark>jutaan ton sampah kemasan plastik dan kertas</mark> dihasilkan setiap tahun. Sebagian besar tidak dikelola dengan baik dan mencemari ekosistem darat maupun laut.</li>
+                <li>Indonesia menyumbang <mark>jutaan ton sampah plastik</mark> dan <mark>kertas rumah tangga</mark> setiap tahun. Kemasan produk kebersihan seperti sikat gigi sering terlewat dari daur ulang formal dan berakhir sebagai sampah residu.</li>
+                <li>Sampah kemasan yang <mark>mencemari lingkungan</mark> melepaskan mikroplastik, merusak keindahan alam, dan mengancam habitat flora dan fauna.</li>
+              </>
+            ) : (
+              <>
+                <li>According to the United Nations Environment Programme (UNEP), <mark>millions of tonnes of plastic and paper packaging waste</mark> are produced every year. Most of it is not managed well and pollutes land and sea.</li>
+                <li>Indonesia produces <mark>millions of tonnes of plastic</mark> and <mark>household paper waste</mark> each year. Packaging from personal-care products, like toothbrush boxes, often misses formal recycling and ends up as residual waste.</li>
+                <li>Packaging waste that <mark>pollutes the environment</mark> releases microplastics, spoils natural beauty and threatens plant and animal habitats.</li>
+              </>
+            )
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- innovations -->
+  <section class="section innov" aria-labelledby="innov">
+    <div class="wrap">
+      <Sticker tone="leaf" rotate={-2} as="p">{id ? 'yang kami lakukan' : 'what we do'}</Sticker>
+      <h2 id="innov">{id ? 'Inovasi utama' : 'Main innovations'}</h2>
+      <ProcessDoodle
+        labels={id ? ['kemasan bekas', 'lembaran', 'digulung', 'manik + resin'] : ['used packaging', 'strip', 'rolled', 'bead + resin']}
+      />
+      <ol class="numbered">
+        {
+          innovations.map((it, i) => (
+            <li>
+              <span class="num" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{it.title}</h3>
+                <p class="small muted">{it.sub}</p>
+                <p>{it.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="sources small muted">
+        {id
+          ? 'Bahan baku kami antara lain kemasan sikat gigi, kotak wafer, dan kotak biskuit yang sudah tidak terpakai.'
+          : 'Our raw materials include used toothbrush packaging, wafer boxes and biscuit boxes.'}
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap"><BeadDivider seed={11} /></div>
+
+  <!-- environmental aspect -->
+  <section class="section section--alt env crayon-edge-right" aria-labelledby="env">
+    <div class="wrap">
+      <h2 id="env">{id ? 'Aspek lingkungan' : 'Environmental impact'}</h2>
+      <ol class="numbered numbered--cols">
+        {
+          env.map((it, i) => (
+            <li>
+              <span class="num" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{it.title}</h3>
+                <p class="small muted">{it.sub}</p>
+                <p>{it.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- SDGs -->
+  <section class="section sdg" aria-labelledby="sdg">
+    <div class="wrap">
+      <h2 id="sdg">SDGs</h2>
+      <div class="sdg-list">
+        <article class="sdg-item">
+          <div class="tile tile--12" aria-hidden="true"><span>12</span></div>
+          <div>
+            <h3>{id ? 'Konsumsi dan produksi yang bertanggung jawab' : 'Responsible consumption and production'}</h3>
+            <p class="small muted">SDG 12</p>
+            <p>
+              {id
+                ? 'Gelang kami memanfaatkan limbah kertas menjadi produk baru yang bisa dipakai lagi. Dengan begitu, kami ikut mendorong pola konsumsi dan produksi yang lebih bertanggung jawab.'
+                : 'Our bracelets turn paper waste into a new product people can use again, encouraging more responsible ways to consume and produce.'}
+            </p>
+          </div>
+        </article>
+        <article class="sdg-item">
+          <div class="tile tile--14" aria-hidden="true"><span>14</span></div>
+          <div>
+            <h3>{id ? 'Ekosistem lautan' : 'Life below water'}</h3>
+            <p class="small muted">SDG 14</p>
+            <p>
+              {id
+                ? 'Melestarikan dan memanfaatkan secara berkelanjutan lautan, samudra, dan sumber daya kelautan. Dengan memakai kembali bahan bekas, gelang kami membantu mengurangi sampah yang bisa mencemari laut dan mengganggu kehidupan biota laut.'
+                : 'Conserve and sustainably use the oceans, seas and marine resources. By reusing waste materials, our bracelets help reduce rubbish that could end up polluting the sea and harming marine life.'}
+            </p>
+          </div>
+        </article>
+      </div>
+      <div class="end">
+        <a class="btn btn--big" href={path('customize', locale)}>{id ? 'Rancang gelangmu' : 'Design your bracelet'}</a>
+        <a class="btn btn--ghost" href={path('catalog', locale)}>{id ? 'Lihat katalog' : 'See the catalog'}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--s-8);
+    align-items: center;
+    padding-left: clamp(16px, 5vw, 64px);
+  }
+  .kicker {
+    color: var(--berry-deep);
+    transform: rotate(-2deg);
+  }
+  h1 {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--s-2);
+  }
+  h1 .tagline {
+    margin-left: 0.3em;
+    margin-top: var(--s-2);
+    background: url('/textures/crayon-underline.webp') 0 100% / 100% 12px no-repeat;
+    padding-bottom: 6px;
+  }
+  .lead {
+    margin-top: var(--s-5);
+    font-size: 1.125rem;
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .why-box {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-s);
+    padding: var(--s-5);
+    box-shadow: 6px 7px 0 var(--leaf);
+    transform: rotate(-1.2deg);
+  }
+  .why-box p,
+  .problem ul {
+    margin-top: var(--s-4);
+  }
+  .problem ul {
+    display: grid;
+    gap: var(--s-4);
+    padding-left: 1.2em;
+  }
+  .problem li::marker {
+    color: var(--berry);
+  }
+
+  .innov :global(.doodle) {
+    margin-top: var(--s-6);
+    max-width: 900px;
+  }
+  .innov h2 {
+    margin-top: var(--s-3);
+  }
+  .numbered {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-7);
+    max-width: 760px;
+  }
+  .numbered--cols {
+    max-width: none;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  .numbered li {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: var(--s-4);
+  }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    background: url('/textures/crayon-ring.webp') center / contain no-repeat;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+  .numbered h3 {
+    margin-top: var(--s-2);
+  }
+  .numbered p:last-child {
+    margin-top: var(--s-2);
+  }
+  .sources {
+    margin-top: var(--s-6);
+  }
+
+  .sdg-list {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-6);
+    max-width: 900px;
+  }
+  .sdg-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: var(--s-5);
+    align-items: start;
+  }
+  .sdg-item p:last-child {
+    margin-top: var(--s-2);
+  }
+  /* own colour tiles (not the official UN icons): white text passes at any size (5.35 / 5.5) */
+  .tile {
+    width: 120px;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: start;
+    padding: var(--s-3);
+    color: #fff;
+    border-radius: 6px;
+    transform: rotate(-3deg);
+    box-shadow: var(--shadow-paper);
+  }
+  .tile span {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    line-height: 1;
+  }
+  .tile--12 {
+    background: #8a6420;
+  }
+  .tile--14 {
+    background: #0a6fa3;
+    transform: rotate(2deg);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin-top: var(--s-8);
+  }
+
+  @media (max-width: 860px) {
+    .story-grid,
+    .why-grid {
+      grid-template-columns: 1fr;
+    }
+    .sdg-item {
+      grid-template-columns: 84px 1fr;
+    }
+    .tile {
+      width: 84px;
+    }
+    .tile span {
+      font-size: 2.2rem;
+    }
+  }
+</style>

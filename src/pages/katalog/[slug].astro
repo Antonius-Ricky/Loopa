@@ -1,0 +1,11 @@
+---
+import CatalogItemPage from '../../views/CatalogItemPage.astro';
+import { catalog, type CatalogItem } from '../../data/catalog';
+
+export function getStaticPaths() {
+  return catalog.map((item) => ({ params: { slug: item.slug.id }, props: { item } }));
+}
+const { item } = Astro.props as { item: CatalogItem };
+---
+
+<CatalogItemPage locale="id" item={item} />
