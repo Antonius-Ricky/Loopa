@@ -81,7 +81,7 @@ export async function mountHero(opts: {
     return visible && pageVisible && (!reducedMotion || dragging || Math.abs(dragVel) > 0.0001);
   }
   function run() {
-    if (shouldRun()) viewer.setTicker(tick, 30);
+    if (shouldRun()) viewer.setTicker(tick);
     else {
       pose(performance.now());
       viewer.invalidate();
@@ -165,6 +165,7 @@ export async function mountHero(opts: {
   return {
     setPreset(id) {
       show(id);
+      void bracelet.warmUp();
       run();
     },
     dispose() {

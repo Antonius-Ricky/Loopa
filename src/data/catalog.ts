@@ -1,5 +1,5 @@
 // Ready-made bracelets. Each one is linked to its 3D design (presets.ts), so it can be
-// opened in the customizer. Prices are computed from the beads (placeholder prices).
+// opened in the customizer. Prices are set in presets.ts.
 import type { ImageMetadata } from 'astro';
 import { presets, type PresetId } from './presets';
 import type { L10n } from './beads';

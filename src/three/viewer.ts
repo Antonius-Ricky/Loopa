@@ -20,10 +20,16 @@ export interface Viewer {
   /** Request one frame. Cheap to call many times. */
   invalidate(): void;
   /** Per-frame callback; return true to keep animating. */
-  setTicker(fn: ((dtMs: number, nowMs: number) => boolean) | null, fps?: number): void;
+  setTicker(fn: ((dtMs: number, nowMs: number) => boolean) | null): void;
+  /** Compile the scene's shaders in the background, holding back frames until they are ready. */
+  warmUp(): Promise<void>;
   dispose(): void;
   onContextLost(fn: () => void): void;
 }
+
+// Slow devices give up some sharpness to keep motion smooth.
+const SLOW_FRAME_MS = 22; // under ~45 fps
+const MIN_DPR = 1;
 
 export function createViewer(canvas: HTMLCanvasElement, quality: Quality): Viewer {
   const renderer = new WebGLRenderer({
@@ -32,7 +38,8 @@ export function createViewer(canvas: HTMLCanvasElement, quality: Quality): Viewe
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxDpr));
+  let dpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -60,24 +67,37 @@ export function createViewer(canvas: HTMLCanvasElement, quality: Quality): Viewe
 
   let frameReq = 0;
   let ticker: ((dt: number, now: number) => boolean) | null = null;
-  let minFrameMs = 0;
   let lastTick = 0;
-  let lastRender = 0;
+  let compiling = 0;
+  let intervals: number[] = [];
+
+  /** Every 20 animated frames, lower the resolution a step if the typical frame was slow. */
+  function adapt(ms: number) {
+    if (dpr <= MIN_DPR || ms > 250) return; // a long gap is a pause, not a slow frame
+    intervals.push(ms);
+    if (intervals.length < 20) return;
+    const median = intervals.sort((a, b) => a - b)[10]!;
+    intervals = [];
+    if (median <= SLOW_FRAME_MS) return;
+    dpr = Math.max(MIN_DPR, dpr * 0.8);
+    renderer.setPixelRatio(dpr);
+  }
 
   function frame(now: number) {
     frameReq = 0;
+    // drawing with an unfinished shader freezes the page until it is built
+    if (compiling) {
+      lastTick = 0;
+      return;
+    }
     let keepGoing = false;
     if (ticker) {
-      if (minFrameMs && now - lastRender < minFrameMs - 1) {
-        frameReq = requestAnimationFrame(frame);
-        return;
-      }
+      if (lastTick) adapt(now - lastTick);
       const dt = lastTick ? Math.min(now - lastTick, 100) : 16;
       lastTick = now;
       keepGoing = ticker(dt, now);
     }
     renderer.render(scene, camera);
-    lastRender = now;
     if (keepGoing) frameReq = requestAnimationFrame(frame);
     else lastTick = 0;
   }
@@ -114,11 +134,19 @@ export function createViewer(canvas: HTMLCanvasElement, quality: Quality): Viewe
     root,
     quality,
     invalidate,
-    setTicker(fn, fps = 0) {
+    setTicker(fn) {
       ticker = fn;
-      minFrameMs = fps ? 1000 / fps : 0;
       lastTick = 0;
       invalidate();
+    },
+    async warmUp() {
+      compiling++;
+      try {
+        await renderer.compileAsync(scene, camera);
+      } finally {
+        compiling--;
+        invalidate();
+      }
     },
     onContextLost(fn) {
       lostHandlers.push(fn);

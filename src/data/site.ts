@@ -4,7 +4,7 @@ export const site = {
   whatsapp: '',
   instagram: 'loopa.ofc',
   /** shown next to prices until real prices are set */
-  pricesArePlaceholders: true,
+  pricesArePlaceholders: false,
 };
 
 export function waLink(text: string) {

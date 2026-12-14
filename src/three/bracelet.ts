@@ -60,10 +60,9 @@ export class Bracelet {
     return layout;
   }
 
-  /** Compile all shader programs up front (async where supported) to avoid a hitch later. */
-  async warmUp() {
-    const r = this.viewer.renderer as unknown as { compileAsync?: (s: unknown, c: unknown) => Promise<void> };
-    if (r.compileAsync) await r.compileAsync(this.viewer.scene, this.viewer.camera);
+  /** Call after setDesign: a new bead material needs its shader compiled before it can be drawn. */
+  warmUp() {
+    return this.viewer.warmUp();
   }
 
   dispose() {

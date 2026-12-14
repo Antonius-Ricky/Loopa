@@ -1,6 +1,6 @@
 // Bead catalog: every bead the customizer can put on the cord.
 // Sizes are in millimetres and approximated from the product photos.
-// Prices are PLACEHOLDERS (Rupiah) until Loopa sets real prices.
+// Prices are in Rupiah. A custom bracelet costs the sum of its beads.
 
 export type MaterialKind = 'resin' | 'glass' | 'plastic' | 'metal' | 'letter';
 export type Category = 'paper' | 'crystal' | 'charm' | 'letter' | 'spacer';
@@ -99,14 +99,14 @@ const crystalColors = [
 
 export const beadTypes: BeadType[] = [
   // ---- paper-resin (our own) ----
-  { id: 'barrel', category: 'paper', name: { id: 'Barel', en: 'Barrel' }, length: 5.6, width: 7.4, price: 1000, colors: paperColors },
-  { id: 'barrel-long', category: 'paper', name: { id: 'Barel Panjang', en: 'Long barrel' }, length: 10, width: 6.2, price: 1500, colors: paperColors },
+  { id: 'barrel', category: 'paper', name: { id: 'Barel', en: 'Barrel' }, length: 5.6, width: 7.4, price: 500, colors: paperColors },
+  { id: 'barrel-long', category: 'paper', name: { id: 'Barel Panjang', en: 'Long barrel' }, length: 10, width: 6.2, price: 500, colors: paperColors },
   { id: 'round', category: 'paper', name: { id: 'Bulat', en: 'Round' }, length: 6.2, width: 6.8, price: 1000, colors: paperColors },
 
   // ---- crystals (bought-in) ----
-  { id: 'crystal', category: 'crystal', name: { id: 'Kristal Faset', en: 'Faceted crystal' }, length: 4.6, width: 6.6, price: 1500, colors: crystalColors },
-  { id: 'crystal-round', category: 'crystal', name: { id: 'Kristal Bulat', en: 'Round crystal' }, length: 6, width: 6.2, price: 1500, colors: crystalColors },
-  { id: 'flower-small', category: 'crystal', name: { id: 'Bunga Kecil', en: 'Small flower' }, length: 7, width: 8, price: 2000, colors: [...crystalColors, glass('peach', 'Peach Bening', 'Clear peach', '#F2A08E', 0.7)] },
+  { id: 'crystal', category: 'crystal', name: { id: 'Kristal Faset', en: 'Faceted crystal' }, length: 4.6, width: 6.6, price: 1000, colors: crystalColors },
+  { id: 'crystal-round', category: 'crystal', name: { id: 'Kristal Bulat', en: 'Round crystal' }, length: 6, width: 6.2, price: 1000, colors: crystalColors },
+  { id: 'flower-small', category: 'crystal', name: { id: 'Bunga Kecil', en: 'Small flower' }, length: 7, width: 8, price: 1000, colors: [...crystalColors, glass('peach', 'Peach Bening', 'Clear peach', '#F2A08E', 0.7)] },
 
   // ---- charms (bought-in, all customizable) ----
   {
@@ -115,7 +115,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Hati', en: 'Heart' },
     length: 8.5,
     width: 9.5,
-    price: 3000,
+    price: 1000,
     colors: [
       glass('peach', 'Peach Bening', 'Clear peach', '#F2A08E', 0.8),
       glass('clear', 'Bening', 'Clear', '#FFFFFF', 0),
@@ -131,7 +131,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Hati Besar', en: 'Big heart' },
     length: 16,
     width: 18,
-    price: 5000,
+    price: 1000,
     colors: [
       plastic('yellow', 'Kuning Lemon', 'Lemon yellow', '#E6EC5C'),
       plastic('pink', 'Pink', 'Pink', '#F4A3B8'),
@@ -145,7 +145,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Pita Coquette', en: 'Coquette bow' },
     length: 16,
     width: 12,
-    price: 4000,
+    price: 1000,
     colors: [
       plastic('pink', 'Pink', 'Pink', '#F4A3B8'),
       plastic('white', 'Putih', 'White', '#FAF6F0'),
@@ -160,7 +160,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Bunga', en: 'Flower' },
     length: 14,
     width: 14,
-    price: 4000,
+    price: 1000,
     colors: [
       plastic('orange', 'Oranye', 'Orange', '#EA571A', '#F6C744'),
       plastic('purple', 'Ungu', 'Purple', '#B88AD6', '#FFF3B5'),
@@ -176,7 +176,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Daun', en: 'Leaf' },
     length: 14,
     width: 10,
-    price: 3000,
+    price: 1000,
     colors: [
       glass('green', 'Hijau Bening', 'Clear green', '#7CC46A', 0.95),
       plastic('green', 'Hijau Daun', 'Leaf green', '#7DB46C'),
@@ -189,7 +189,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Bintang', en: 'Star' },
     length: 11,
     width: 11,
-    price: 3000,
+    price: 1000,
     colors: [
       plastic('yellow', 'Kuning', 'Yellow', '#F7D046'),
       glass('clear', 'Bening', 'Clear', '#FFFFFF', 0),
@@ -205,7 +205,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Huruf', en: 'Letter' },
     length: 6.5,
     width: 6.5,
-    price: 2000,
+    price: 1000,
     colors: [
       { id: 'white', name: { id: 'Putih', en: 'White' }, base: '#FAF8F2', accent: '#2B1B22', material: 'letter' },
       { id: 'pink', name: { id: 'Pink Muda', en: 'Light pink' }, base: '#F6C6D0', accent: '#2B1B22', material: 'letter' },
@@ -220,7 +220,7 @@ export const beadTypes: BeadType[] = [
     name: { id: 'Spacer', en: 'Spacer' },
     length: 1.8,
     width: 5,
-    price: 500,
+    price: 1000,
     colors: [
       { id: 'gold', name: { id: 'Emas', en: 'Gold' }, base: '#C9A44C', material: 'metal' },
       { id: 'silver', name: { id: 'Perak', en: 'Silver' }, base: '#C8CACD', material: 'metal' },
@@ -236,9 +236,6 @@ export const letterInks: ColorOption[] = [
 
 /** Characters available as letter beads. */
 export const letterChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789♥★';
-
-/** Placeholder base price for cord + packaging. */
-export const basePrice = 10000;
 
 const byId = new Map(beadTypes.map((b) => [b.id, b]));
 export function getBead(id: ShapeId): BeadType {

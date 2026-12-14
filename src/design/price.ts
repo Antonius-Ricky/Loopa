@@ -1,9 +1,16 @@
-import { basePrice, getBead, getColor } from '../data/beads';
+import { getBead, getColor } from '../data/beads';
+import { presetIds, presetPrices, presets } from '../data/presets';
 import type { Locale } from '../i18n/ui';
 import { BEAD_GAP, EASE_CM, type Design, type DesignBead } from './types';
 
+const sameBeads = (a: DesignBead[], b: DesignBead[]) =>
+  a.length === b.length &&
+  a.every((x, i) => x.b === b[i]!.b && x.c === b[i]!.c && x.ch === b[i]!.ch && x.ink === b[i]!.ink);
+
+/** A catalog design keeps its catalog price; once edited, it costs the sum of its beads. */
 export function designPrice(d: Pick<Design, 'beads'>) {
-  return d.beads.reduce((sum, b) => sum + getBead(b.b).price, basePrice);
+  const preset = presetIds.find((id) => sameBeads(d.beads, presets[id].beads));
+  return preset ? presetPrices[preset] : d.beads.reduce((sum, b) => sum + getBead(b.b).price, 0);
 }
 
 export function formatRupiah(n: number, locale: Locale = 'id') {

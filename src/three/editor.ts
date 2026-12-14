@@ -24,7 +24,7 @@ export async function mountEditor(
   cam.up.set(0, 0, 1); // orbit around the bracelet's own axis
   const controls = new OrbitControls(cam, canvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.12;
+  controls.dampingFactor = 0.25; // lower values visibly trail a finger on slower phones
   controls.enablePan = false;
   controls.rotateSpeed = 0.8;
   controls.addEventListener('change', () => viewer.invalidate());
@@ -97,8 +97,6 @@ export async function mountEditor(
     } else onPick(null);
   }
 
-  await bracelet.warmUp();
-
   return {
     update(d, sel, cord) {
       const layout = bracelet.setDesign(d, { cordLength: cord, selected: sel === null ? undefined : new Set([sel]) });
@@ -108,7 +106,7 @@ export async function mountEditor(
         frame();
         framed = true;
       }
-      viewer.invalidate();
+      void bracelet.warmUp(); // there are no beads to compile for until the first design arrives
     },
     resetView() {
       frame();

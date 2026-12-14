@@ -127,3 +127,6 @@ const ccw = (d: Design): Design => ({ ...d, beads: [...d.beads].reverse() });
 export const presets = { pink: ccw(pink), yellow: ccw(yellow), black: ccw(black), green: ccw(green) } as const;
 export type PresetId = keyof typeof presets;
 export const presetIds = Object.keys(presets) as PresetId[];
+
+/** Fixed catalog prices in Rupiah. They apply while a design's beads are unchanged. */
+export const presetPrices: Record<PresetId, number> = { pink: 20000, yellow: 17000, black: 17000, green: 15000 };
